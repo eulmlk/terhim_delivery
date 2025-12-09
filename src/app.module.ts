@@ -1,10 +1,27 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule } from './config/config.module';
+import { DatabaseConfigService } from './config/database.config';
+import { HealthModule } from './health/health.module';
+import { UserModule } from './user/user.module';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule, // Import the ConfigModule
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule], // Import the ConfigModule for the TypeOrmModule
+      inject: [DatabaseConfigService], // Inject the DatabaseConfigService
+      useFactory: (dbConfig: DatabaseConfigService) => ({
+        type: 'postgres', // Set the database type to PostgreSQL
+        host: dbConfig.host, // Set the database host
+        port: dbConfig.port, // Set the database port
+        username: dbConfig.username, // Set the database username
+        password: dbConfig.password, // Set the database password
+        database: dbConfig.database, // Set the database name
+        entities: [__dirname + '/**/*.entity{.ts,.js}'], // Specify the entities to be used by TypeORM
+        synchronize: true, // Disable in production - this option synchronizes the database schema with the entities
+      }),
+    }), HealthModule, UserModule,
+  ],
 })
 export class AppModule {}
