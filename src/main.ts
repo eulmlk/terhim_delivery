@@ -16,7 +16,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api-docs', app, document); // Swagger available at /api-docs
 
-  // Start listening on the specified port or default to 3000
+  // Start listening on the specified port or default to 8080
   await app.listen(process.env.PORT ?? 8080);
 }
 

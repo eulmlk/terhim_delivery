@@ -9,4 +9,5 @@ import { User } from 'src/domain/user.entity';
   providers: [UserService],
   controllers: [UserController],
 })
+
 export class UserModule {}
