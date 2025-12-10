@@ -4,6 +4,7 @@ import { ConfigModule } from './config/config.module';
 import { DatabaseConfigService } from './config/database.config';
 import { HealthModule } from './health/health.module';
 import { UserModule } from './user/user.module';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
   imports: [
@@ -21,7 +22,7 @@ import { UserModule } from './user/user.module';
         entities: [__dirname + '/**/*.entity{.ts,.js}'], // Specify the entities to be used by TypeORM
         synchronize: true, // Disable in production - this option synchronizes the database schema with the entities
       }),
-    }), HealthModule, UserModule,
+    }), HealthModule, UserModule, RedisModule,
   ],
 })
 export class AppModule {}

@@ -11,21 +11,24 @@ export class User {
   @PrimaryGeneratedColumn('uuid') // Auto-generated UUID primary key
   id: string;
 
-  @Column({ unique: true }) // User's username
-  username: string;
+  @Column() // User's first name
+  firstName: string;
+
+  @Column() // User's last name
+  lastName: string;
+
+  @Column() // User's gender
+  gender: string;
 
   @Column({ unique: true, length: 15 }) // User's phone number
-  phone_number: string;
+  phoneNumber: string;
 
-  @Column({ type: 'enum', enum: ['driver', 'client', 'admin'] }) // User's role
-  role: 'driver' | 'client' | 'admin';
-
-  @Column({ nullable: true }) // Optional field for hashed password
-  password?: string;
+  @Column({ nullable: true }) // Optional field for user's email
+  email?: string;
 
   @CreateDateColumn() // Date and time when the user was created
-  created_at: Date;
+  createdAt: Date;
 
   @UpdateDateColumn() // Date and time when the user was last updated
-  updated_at: Date;
+  updatedAt: Date;
 }
