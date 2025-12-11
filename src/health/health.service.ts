@@ -16,7 +16,7 @@ export class HealthService {
   @HealthCheck()
   async checkHealth() {
     await this.isHealthy();
-    return new ApiResponse(true, 'Healthy', null);
+    return new ApiResponse('Healthy');
   }
 
   // This method returns the health status of the application

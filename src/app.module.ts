@@ -5,6 +5,10 @@ import { DatabaseConfigService } from './config/database.config';
 import { HealthModule } from './health/health.module';
 import { UserModule } from './user/user.module';
 import { RedisModule } from './redis/redis.module';
+import { JwtService } from './jwt/jwt.service';
+import { JwtModule } from './jwt/jwt.module';
+import { OtpService } from './otp/otp.service';
+import { OtpModule } from './otp/otp.module';
 
 @Module({
   imports: [
@@ -22,7 +26,13 @@ import { RedisModule } from './redis/redis.module';
         entities: [__dirname + '/**/*.entity{.ts,.js}'], // Specify the entities to be used by TypeORM
         synchronize: true, // Disable in production - this option synchronizes the database schema with the entities
       }),
-    }), HealthModule, UserModule, RedisModule,
+    }),
+    HealthModule,
+    UserModule,
+    RedisModule,
+    JwtModule,
+    OtpModule,
   ],
+  providers: [JwtService, OtpService],
 })
 export class AppModule {}

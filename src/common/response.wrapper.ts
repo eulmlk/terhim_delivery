@@ -1,11 +1,15 @@
 export class ApiResponse<T> {
-  success: boolean;
   message: string;
+  statusCode: number;
   data: T | null;
 
-  constructor(success: boolean, message: string, data: T | null = null) {
-    this.success = success;
+  constructor(
+    message: string,
+    statusCode: number = 200,
+    data: T | null = null,
+  ) {
     this.message = message;
+    this.statusCode = statusCode;
     this.data = data;
   }
 }

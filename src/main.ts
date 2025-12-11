@@ -16,6 +16,12 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api-docs', app, document); // Swagger available at /api-docs
 
+  // Export Swagger JSON automatically on app startup
+  require('fs').writeFileSync(
+    'swagger.json',
+    JSON.stringify(document, null, 2),
+  );
+
   // Start listening on the specified port or default to 8080
   await app.listen(process.env.PORT ?? 8080);
 }
