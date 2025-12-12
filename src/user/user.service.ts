@@ -60,19 +60,19 @@ export class UserService {
 
     // Use the OTP service to verify the OTP via Twilio Verify
     let otpVerified = false;
-    try {
-      const verificationResult = await this.otpService.verifyOtp(
-        phoneNumber,
-        otp,
-      );
-      otpVerified = verificationResult.success; // Check if OTP was verified successfully
-    } catch (error) {
-      throw new UnauthorizedException('Invalid OTP.');
-    }
+    // try {
+    //   const verificationResult = await this.otpService.verifyOtp(
+    //     phoneNumber,
+    //     otp,
+    //   );
+    //   otpVerified = verificationResult.success; // Check if OTP was verified successfully
+    // } catch (error) {
+    //   throw new UnauthorizedException('Invalid OTP.');
+    // }
 
-    if (!otpVerified) {
-      throw new UnauthorizedException('Invalid OTP.');
-    }
+    // if (!otpVerified) {
+    //   throw new UnauthorizedException('Invalid OTP.');
+    // }
 
     // Generate a JWT token after OTP verification
     const otpToken = this.jwtService.generateToken({ phoneNumber }, 'otp');

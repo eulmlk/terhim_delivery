@@ -194,11 +194,11 @@ export class UserController {
     type: String,
     examples: {
       'valid-token': {
-        value: 'valid-otp-token',
+        value: { otpToken: 'valid-otp-token' },
         summary: 'Valid OTP token',
       },
       'expired-token': {
-        value: 'expired-otp-token',
+        value: { otpToken: 'expired-otp-token' },
         summary: 'Expired OTP token',
       },
     },
@@ -229,11 +229,11 @@ export class UserController {
     type: String,
     examples: {
       'valid-refresh-token': {
-        value: 'valid-refresh-token',
+        value: { token: 'valid-refresh-token' },
         summary: 'Valid refresh token',
       },
       'expired-refresh-token': {
-        value: 'expired-refresh-token',
+        value: { token: 'expired-refresh-token' },
         summary: 'Expired refresh token',
       },
     },
@@ -251,12 +251,6 @@ export class UserController {
   logout(@Body('refreshToken') refreshToken: string) {
     return this.userService.logout(refreshToken);
   }
-}
-
-@ApiTags('Tokens') // Add API tag for organization
-@Controller('tokens')
-export class TokenController {
-  constructor(private readonly userService: UserService) {}
 
   // Endpoint to refresh access token
   @ApiOperation({ summary: 'Refresh the access token' })
