@@ -1,46 +1,55 @@
 // otp.service.ts
 import { Injectable } from '@nestjs/common';
-import * as Twilio from 'twilio';
 import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
 
 @Injectable()
 export class OtpService {
-  private twilioClient: Twilio.Twilio;
+  private readonly apiBaseUrl: string;
+  private readonly authToken: string;
 
   constructor(private configService: ConfigService) {
-    // Initialize Twilio client with your account SID and Auth Token
-    this.twilioClient = Twilio(
-      this.configService.get('TWILIO_ACCOUNT_SID'),
-      this.configService.get('TWILIO_AUTH_TOKEN'),
-    );
+    this.apiBaseUrl = this.configService.get('AFROMESSAGE_API_BASE_URL');
+    this.authToken = this.configService.get('AFROMESSAGE_AUTH_TOKEN');
   }
 
-  // Send OTP to a phone number
-  async sendOtp(phoneNumber: string): Promise<any> {
-    try {
-      const serviceSid = this.configService.get('TWILIO_VERIFY_SERVICE_SID');
-      const verification = await this.twilioClient.verify
-        .services(serviceSid)
-        .verifications.create({ to: phoneNumber, channel: 'sms' }); // You can use 'call' for voice verification
+  async sendOtp(phoneNumber: string, codeLength = 4, ttl = 300): Promise<any> {
+    const sender = this.configService.get('AFROMESSAGE_SENDER_NAME');
 
-      return verification.status; // "pending" means OTP is sent
-    } catch (error) {
-      throw new Error('Failed to send OTP: ' + error.message);
-    }
+    const response = await axios.get(`${this.apiBaseUrl}/challenge`, {
+      headers: {
+        Authorization: `Bearer ${this.authToken}`,
+      },
+      params: {
+        // sender: sender,
+        to: phoneNumber,
+        len: codeLength,
+        ttl: ttl,
+      },
+    });
+
+    console.log(response.data);
   }
 
-  // Verify the OTP entered by the user
   async verifyOtp(phoneNumber: string, code: string): Promise<any> {
     try {
-      const serviceSid = this.configService.get('TWILIO_VERIFY_SERVICE_SID');
-      const verificationCheck = await this.twilioClient.verify
-        .services(serviceSid)
-        .verificationChecks.create({ to: phoneNumber, code });
+      const response = await axios.get(`${this.apiBaseUrl}/verify`, {
+        headers: {
+          Authorization: `Bearer ${this.authToken}`,
+        },
+        params: {
+          to: phoneNumber,
+          code: code,
+        },
+      });
 
-      if (verificationCheck.status === 'approved') {
+      const { acknowledge, response: apiResponse } = response.data;
+
+      if (acknowledge === 'success') {
         return {
           success: true,
           message: 'Phone number verified successfully!',
+          data: apiResponse,
         };
       } else {
         return { success: false, message: 'Verification failed. Invalid OTP.' };

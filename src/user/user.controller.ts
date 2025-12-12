@@ -135,11 +135,10 @@ export class UserController {
     examples: {
       'valid-registration': {
         value: {
-          firstName: 'John',
-          lastName: 'Doe',
-          gender: 'male',
-          email: 'john.doe@example.com',
-          otpToken: '123456',
+          firstName: 'Abebe',
+          lastName: 'Kebede',
+          gender: 'm',
+          otpToken: 'some-otp-token',
         },
         summary: 'Valid user registration with OTP token',
       },
@@ -148,7 +147,7 @@ export class UserController {
           firstName: 'John',
           lastName: 'Doe',
         },
-        summary: 'Invalid user registration (missing OTP token and email)',
+        summary: 'Invalid user registration (missing OTP token)',
       },
     },
   })
@@ -157,8 +156,18 @@ export class UserController {
     description: 'User successfully registered',
     schema: {
       example: {
-        message: 'User successfully registered.',
-        userId: 'user-id',
+        message: 'User registered successfully',
+        statusCode: 201,
+        data: {
+          firstName: 'Abebe',
+          lastName: 'Kebede',
+          gender: 'm',
+          phoneNumber: 'some-phone-number',
+          email: null,
+          id: 'some-uuid',
+          createdAt: '2024-12-12T14:50:22.534Z',
+          updatedAt: '2024-12-12T14:50:22.534Z',
+        },
       },
     },
   })
@@ -200,7 +209,11 @@ export class UserController {
     schema: {
       example: {
         message: 'Logged in successfully.',
-        token: 'some-jwt-token',
+        statusCode: 200,
+        data: {
+          accessToken: 'some-access-token',
+          refreshToken: 'some-refresh-token',
+        },
       },
     },
   })
