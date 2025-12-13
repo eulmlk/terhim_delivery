@@ -11,6 +11,7 @@ import { User } from 'src/domain/user.entity';
 import { JwtService } from 'src/jwt/jwt.service';
 import { ApiResponse } from 'src/common/response.wrapper';
 import { OtpService } from 'src/otp/otp.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UserService {
@@ -36,13 +37,20 @@ export class UserService {
       throw new BadRequestException('Invalid phone number.');
     }
 
-    // Use the OTP service to send the OTP via Twilio Verify
     try {
-      await this.otpService.sendOtp(phoneNumber); // Use the OTP service to send OTP
+      const otp = await this.otpService.sendOtp(phoneNumber); // Use the OTP service to send OTP
+
+      // If OTP is not received, throw an error
+      if (!otp) {
+        throw new InternalServerErrorException('Failed to send OTP.');
+      }
+
+      // Hash the OTP using bycrypt and store it in Redis
+      // Hash the OTP using bcrypt and store it in Redis
+      const hashedOtp = await bcrypt.hash(otp, 10);
+      await this.redisService.set(phoneNumber, hashedOtp, this.otpExpiry);
     } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to send OTP: ' + error.message,
-      );
+      throw error; // Rethrow the exception
     }
 
     return new ApiResponse('OTP sent successfully.');
@@ -58,21 +66,23 @@ export class UserService {
       throw new BadRequestException('OTP and phone number are required.');
     }
 
-    // Use the OTP service to verify the OTP via Twilio Verify
-    let otpVerified = false;
-    // try {
-    //   const verificationResult = await this.otpService.verifyOtp(
-    //     phoneNumber,
-    //     otp,
-    //   );
-    //   otpVerified = verificationResult.success; // Check if OTP was verified successfully
-    // } catch (error) {
-    //   throw new UnauthorizedException('Invalid OTP.');
-    // }
+    console.log('otp', otp);
+    console.log('phoneNumber', phoneNumber);
 
-    // if (!otpVerified) {
-    //   throw new UnauthorizedException('Invalid OTP.');
-    // }
+    // Get the hashed OTP from Redis
+    const hashedOtp = await this.redisService.get(phoneNumber);
+    console.log('hashedOtp', hashedOtp);
+
+    // If OTP is not found, throw an error
+    if (!hashedOtp) {
+      throw new UnauthorizedException('Invalid or expired OTP.');
+    }
+
+    // Compare the provided OTP with the hashed OTP
+    const isOtpValid = await bcrypt.compare(otp, hashedOtp);
+    if (!isOtpValid) {
+      throw new UnauthorizedException('Invalid or expired OTP.');
+    }
 
     // Generate a JWT token after OTP verification
     const otpToken = this.jwtService.generateToken({ phoneNumber }, 'otp');

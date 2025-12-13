@@ -1,61 +1,68 @@
-// otp.service.ts
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  HttpException,
+  HttpStatus,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import { response } from 'express';
+import * as FormData from 'form-data';
 
 @Injectable()
 export class OtpService {
   private readonly apiBaseUrl: string;
-  private readonly authToken: string;
+  private readonly apiSecret: string;
+  private readonly apiDevice: string;
 
   constructor(private configService: ConfigService) {
-    this.apiBaseUrl = this.configService.get('AFROMESSAGE_API_BASE_URL');
-    this.authToken = this.configService.get('AFROMESSAGE_AUTH_TOKEN');
+    this.apiBaseUrl = this.configService.get<string>('HAHU_API_BASE_URL');
+    this.apiSecret = this.configService.get<string>('HAHU_API_SECRET');
+    this.apiDevice = this.configService.get<string>('HAHU_API_DEVICE');
   }
 
-  async sendOtp(phoneNumber: string, codeLength = 4, ttl = 300): Promise<any> {
-    const sender = this.configService.get('AFROMESSAGE_SENDER_NAME');
-
-    const response = await axios.get(`${this.apiBaseUrl}/challenge`, {
-      headers: {
-        Authorization: `Bearer ${this.authToken}`,
-      },
-      params: {
-        // sender: sender,
-        to: phoneNumber,
-        len: codeLength,
-        ttl: ttl,
-      },
-    });
-
-    console.log(response.data);
-  }
-
-  async verifyOtp(phoneNumber: string, code: string): Promise<any> {
+  async sendOtp(phoneNumber: string): Promise<string> {
     try {
-      const response = await axios.get(`${this.apiBaseUrl}/verify`, {
-        headers: {
-          Authorization: `Bearer ${this.authToken}`,
-        },
-        params: {
-          to: phoneNumber,
-          code: code,
-        },
-      });
+      // Create a FormData instance and append payload data
+      const formData = new FormData();
+      formData.append('secret', this.apiSecret);
+      formData.append('type', 'sms');
+      formData.append('message', 'Your OTP is {{otp}}');
+      formData.append('phone', phoneNumber);
+      formData.append('expire', '300');
+      formData.append('mode', 'devices');
+      formData.append('device', this.apiDevice);
+      formData.append('sim', '1');
 
-      const { acknowledge, response: apiResponse } = response.data;
+      console.log('Sending OTP with payload:', formData);
 
-      if (acknowledge === 'success') {
-        return {
-          success: true,
-          message: 'Phone number verified successfully!',
-          data: apiResponse,
-        };
-      } else {
-        return { success: false, message: 'Verification failed. Invalid OTP.' };
+      const response = await axios.post(
+        `${this.apiBaseUrl}/send/otp`,
+        formData,
+        {
+          headers: formData.getHeaders(), // Automatically sets Content-Type and boundary
+        },
+      );
+
+      console.log('API Response:', response.data);
+      console.log('API Response Status:', response.data.status);
+      console.log(!response.data || response.data.status !== 200);
+
+      if (!response.data || response.data.status !== 200) {
+        throw new InternalServerErrorException(
+          response.data?.message || 'Failed to send OTP',
+        );
       }
+
+      return response.data.data.otp.toString();
     } catch (error) {
-      throw new Error('Failed to verify OTP: ' + error.message);
+      console.error('Error occurred while sending OTP:', error.response?.data);
+      throw new HttpException(
+        error.response?.data?.message || 'Failed to send OTP',
+        error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
+
+    return '';
   }
 }
