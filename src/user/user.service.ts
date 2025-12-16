@@ -32,7 +32,8 @@ export class UserService {
     }
 
     try {
-      const otp = await this.otpService.sendOtp(phoneNumber); // Use the OTP service to send OTP
+      const otp = Math.floor(1000 + Math.random() * 9000).toString(); // Generate a random 4-digit OTP
+      await this.otpService.sendOtp(phoneNumber, otp); // Use the OTP service to send OTP
 
       // If OTP is not received, throw an error
       if (!otp) {

@@ -21,13 +21,13 @@ export class OtpService {
     this.apiDevice = this.configService.get<string>('HAHU_API_DEVICE');
   }
 
-  async sendOtp(phoneNumber: string): Promise<string> {
+  async sendOtp(phoneNumber: string, otp: string): Promise<string> {
     try {
       // Create a FormData instance and append payload data
       const formData = new FormData();
       formData.append('secret', this.apiSecret);
       formData.append('type', 'sms');
-      formData.append('message', 'Your OTP is {{otp}}');
+      formData.append('message', `Your OTP is ${otp}`);
       formData.append('phone', phoneNumber);
       formData.append('expire', '300');
       formData.append('mode', 'devices');
