@@ -4,9 +4,11 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  Unique,
 } from 'typeorm';
 
 @Entity('users') // Table name in the database
+@Unique(['phoneNumber', 'role']) // Composite unique constraint
 export class User {
   @PrimaryGeneratedColumn('uuid') // Auto-generated UUID primary key
   id: string;
@@ -20,8 +22,11 @@ export class User {
   @Column() // User's gender
   gender: string;
 
-  @Column({ unique: true, length: 15 }) // User's phone number
+  @Column({ length: 15 }) // User's phone number
   phoneNumber: string;
+
+  @Column() // User's role
+  role: string; // 'client', 'driver', or 'admin'
 
   @Column({ nullable: true }) // Optional field for user's email
   email?: string;

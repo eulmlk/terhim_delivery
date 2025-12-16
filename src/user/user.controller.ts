@@ -1,6 +1,19 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Headers,
+  HttpCode,
+  BadRequestException,
+} from '@nestjs/common';
 import { UserService } from './user.service';
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 @ApiTags('Users') // Add API tag for organization
 @Controller('users')
@@ -11,7 +24,12 @@ export class UserController {
   @ApiOperation({ summary: 'Send OTP to the phone number' })
   @ApiBody({
     description: 'Phone number to which OTP will be sent',
-    type: String,
+    type: Object,
+    schema: {
+      properties: {
+        phoneNumber: { type: 'string', example: '+251963864238' },
+      },
+    },
     examples: {
       'valid-phone': {
         value: {
@@ -50,6 +68,7 @@ export class UserController {
     },
   })
   @Post('send-otp')
+  @HttpCode(200)
   sendOtp(@Body('phoneNumber') phoneNumber: string) {
     return this.userService.sendOtp(phoneNumber);
   }
@@ -84,7 +103,23 @@ export class UserController {
         message: 'OTP verified successfully.',
         statusCode: 200,
         data: {
-          token: 'some-jwt-token',
+          message: 'OTP verified successfully.',
+          statusCode: 200,
+          data: {
+            available: true,
+            data: {
+              id: '43215ddd-b677-4af0-803d-073fc195492a',
+              firstName: 'Abebe',
+              lastName: 'Kebede',
+              gender: 'm',
+              phoneNumber: '+251964646464',
+              email: null,
+              createdAt: '2024-12-12T14:50:22.534Z',
+              updatedAt: '2024-12-12T14:50:22.534Z',
+              accessToken: 'some-access-token',
+              refreshToken: 'some-refresh-token',
+            },
+          },
         },
       },
     },
@@ -101,6 +136,7 @@ export class UserController {
     },
   })
   @Post('verify-otp')
+  @HttpCode(200)
   verifyOtp(@Body() body: { otp: string; phoneNumber: string }) {
     return this.userService.verifyOtp(body.otp, body.phoneNumber);
   }
@@ -187,41 +223,6 @@ export class UserController {
     return this.userService.register(userData);
   }
 
-  // Endpoint to login with OTP token
-  @ApiOperation({ summary: 'Login with OTP token' })
-  @ApiBody({
-    description: 'OTP token for login',
-    type: String,
-    examples: {
-      'valid-token': {
-        value: { otpToken: 'valid-otp-token' },
-        summary: 'Valid OTP token',
-      },
-      'expired-token': {
-        value: { otpToken: 'expired-otp-token' },
-        summary: 'Expired OTP token',
-      },
-    },
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Logged in successfully',
-    schema: {
-      example: {
-        message: 'Logged in successfully.',
-        statusCode: 200,
-        data: {
-          accessToken: 'some-access-token',
-          refreshToken: 'some-refresh-token',
-        },
-      },
-    },
-  })
-  @Post('login')
-  login(@Body('otpToken') otpToken: string) {
-    return this.userService.login(otpToken);
-  }
-
   // Endpoint to logout with refresh token
   @ApiOperation({ summary: 'Logout with refresh token' })
   @ApiBody({
@@ -243,13 +244,29 @@ export class UserController {
     description: 'Logged out successfully',
     schema: {
       example: {
-        message: 'Logged out successfully.',
+        message: 'Logout successful.',
+        statusCode: 200,
+        data: null,
       },
     },
   })
+  @ApiResponse({
+    status: 401,
+    description: 'Logged out successfully',
+    schema: {
+      example: {
+        message: 'Invalid refresh token.',
+        error: 'Unauthorized',
+        statusCode: 401,
+      },
+    },
+  })
+  @ApiBearerAuth('refresh-token')
   @Post('logout')
-  logout(@Body('refreshToken') refreshToken: string) {
-    return this.userService.logout(refreshToken);
+  @HttpCode(200)
+  logout(@Headers('authorization') authHeader: string) {
+    const token = this.extractBearerToken(authHeader);
+    return this.userService.logout(token);
   }
 
   // Endpoint to refresh access token
@@ -274,12 +291,36 @@ export class UserController {
     schema: {
       example: {
         message: 'Access token refreshed successfully.',
-        accessToken: 'new-access-token',
+        statusCode: 200,
+        data: {
+          accessToken: 'some-new-access-token',
+        },
       },
     },
   })
-  @Post('refresh')
-  refreshToken(@Body('refreshToken') refreshToken: string) {
-    return this.userService.refreshToken(refreshToken);
+  @ApiResponse({
+    status: 401,
+    description: 'Access token refresh fails',
+    schema: {
+      example: {
+        message: 'Invalid refresh token.',
+        error: 'Unauthorized',
+        statusCode: 401,
+      },
+    },
+  })
+  @ApiBearerAuth('refresh-token')
+  @Post('tokens/refresh')
+  @HttpCode(200)
+  refreshToken(@Headers('authorization') authHeader: string) {
+    const token = this.extractBearerToken(authHeader);
+    return this.userService.refreshToken(token);
+  }
+
+  private extractBearerToken(authHeader: string): string {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new BadRequestException('Invalid Authorization Header');
+    }
+    return authHeader.split(' ')[1]; // Extract the token
   }
 }

@@ -35,4 +35,4 @@ import { OtpModule } from './otp/otp.module';
   ],
   providers: [JwtService, OtpService],
 })
-export class AppModule {}
+export class AppModule { }
