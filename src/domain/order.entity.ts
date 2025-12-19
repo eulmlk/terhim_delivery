@@ -9,7 +9,7 @@ import {
 import { User } from './user.entity';
 import { Menu } from './menu.entity'; // Import the Menu entity
 
-@Entity()
+@Entity('orders')
 export class Order {
   @PrimaryGeneratedColumn('uuid') // Auto-generated UUID primary key
   id: string;

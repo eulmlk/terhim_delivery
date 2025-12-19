@@ -1,4 +1,8 @@
-import { Injectable, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -66,9 +70,14 @@ export class OrderService {
       where: { id: userId },
     });
 
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    console.log(user);
+
     return await this.orderRepository.find({
-      where: { user },
-      relations: ['user'],
+      where: { user: { id: userId } }, // Filter by userId
     });
   }
 
@@ -80,9 +89,11 @@ export class OrderService {
       where: { id: orderId, user: { id: userId } },
       relations: ['user'],
     });
+
     if (!order) {
       throw new ForbiddenException('Order not found or you do not have access');
     }
+
     return order;
   }
 

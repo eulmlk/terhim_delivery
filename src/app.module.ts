@@ -32,6 +32,9 @@ import { AdminService } from './admin/admin.service';
         database: dbConfig.database, // Set the database name
         entities: [__dirname + '/**/*.entity{.ts,.js}'], // Specify the entities to be used by TypeORM
         synchronize: true, // Disable in production - this option synchronizes the database schema with the entities
+        ssl: {
+          rejectUnauthorized: false,
+        },
       }),
     }),
     HealthModule,

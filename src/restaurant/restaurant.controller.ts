@@ -1,5 +1,3 @@
-// src/restaurant/restaurant.controller.ts
-
 import {
   Controller,
   Get,
@@ -9,6 +7,7 @@ import {
   Param,
   Body,
   HttpStatus,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -31,10 +30,11 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Get()
-  // @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
-  // @Roles('admin')
-  async getAllRestaurants(): Promise<ApiResponse<Restaurant[]>> {
-    const data = await this.restaurantService.getAllRestaurants();
+  async getAllRestaurants(
+    @Query('page') page: number = 1, // Default page is 1
+    @Query('limit') limit: number = 10, // Default limit is 10
+  ): Promise<ApiResponse<Restaurant[]>> {
+    const data = await this.restaurantService.getAllRestaurants(page, limit);
     return new ApiResponse(
       'Restaurants retrieved successfully',
       HttpStatus.OK,
@@ -64,6 +64,8 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Post()
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   async addRestaurant(
     @Body() createRestaurantDto: CreateRestaurantDto,
   ): Promise<ApiResponse<Restaurant>> {
@@ -78,6 +80,8 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Put(':id')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   async updateRestaurant(
     @Param('id') id: string,
     @Body() updateRestaurantDto: UpdateRestaurantDto,
@@ -102,6 +106,8 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   async deleteRestaurant(@Param('id') id: string): Promise<ApiResponse<null>> {
     await this.restaurantService.deleteRestaurant(id);
     return new ApiResponse(
@@ -115,9 +121,14 @@ export class RestaurantController {
   @Get('/:id/menus')
   async getAllMenusByRestaurant(
     @Param('id') restaurantId: string,
+    @Query('page') page: number = 1, // Default page is 1
+    @Query('limit') limit: number = 10, // Default limit is 10
   ): Promise<ApiResponse<Menu[]>> {
-    const data =
-      await this.restaurantService.getMenusByRestaurant(restaurantId);
+    const data = await this.restaurantService.getMenusByRestaurant(
+      restaurantId,
+      page,
+      limit,
+    );
     return new ApiResponse('Menus retrieved successfully', HttpStatus.OK, data);
   }
 
@@ -133,6 +144,8 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Post('/:id/menus')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   async addMenu(
     @Param('id') id: string,
     @Body() createMenuDto: CreateMenuDto,
@@ -147,6 +160,8 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Put('/:id/menus/:menuId')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   async updateMenu(
     @Param('id') restaurantId: string,
     @Param('menuId') menuId: string,
@@ -162,6 +177,8 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Delete('/:id/menus/:menuId')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   async deleteMenu(
     @Param('id') restaurantId: string,
     @Param('menuId') menuId: string,

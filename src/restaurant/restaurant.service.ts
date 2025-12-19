@@ -22,8 +22,17 @@ export class RestaurantService {
     private readonly menuRepository: Repository<Menu>,
   ) {}
 
-  async getAllRestaurants(): Promise<Restaurant[]> {
-    return this.restaurantRepository.find();
+  async getAllRestaurants(
+    page: number = 1, // Default page is 1
+    limit: number = 10, // Default limit is 10
+  ): Promise<Restaurant[]> {
+    // Calculate skip based on the page and limit
+    const skip = (page - 1) * limit;
+
+    return this.restaurantRepository.find({
+      skip,
+      take: limit,
+    });
   }
 
   async getRestaurant(id: string): Promise<Restaurant> {
@@ -85,7 +94,11 @@ export class RestaurantService {
     await this.restaurantRepository.delete(id);
   }
 
-  async getMenusByRestaurant(restaurantId: string): Promise<Menu[]> {
+  async getMenusByRestaurant(
+    restaurantId: string,
+    page: number = 1, // Default page is 1
+    limit: number = 10, // Default limit is 10
+  ): Promise<Menu[]> {
     // Validate restaurantId
     if (!isValidUUID(restaurantId)) {
       throw new BadRequestException('Invalid restaurant UUID');
@@ -100,7 +113,15 @@ export class RestaurantService {
       throw new NotFoundException('Restaurant not found');
     }
 
-    return restaurant.menus;
+    // Pagination
+    const skip = (page - 1) * limit;
+
+    return this.menuRepository.find({
+      where: { restaurant: { id: restaurantId } },
+      skip,
+      take: limit,
+      relations: ['restaurant'],
+    });
   }
 
   async getMenu(restaurantId: string, menuId: string): Promise<Menu> {
