@@ -12,6 +12,7 @@ import { JwtService } from 'src/jwt/jwt.service';
 import { ApiResponse } from 'src/common/response.wrapper';
 import { OtpService } from 'src/otp/otp.service';
 import * as bcrypt from 'bcrypt';
+import { RegisterUserDto } from './dto/register.dto';
 
 @Injectable()
 export class UserService {
@@ -26,11 +27,6 @@ export class UserService {
 
   // Send OTP to the provided phone number
   async sendOtp(phoneNumber: string): Promise<ApiResponse<any>> {
-    // If the phone number is empty, throw an error
-    if (!phoneNumber) {
-      throw new BadRequestException('Phone number is required.');
-    }
-
     try {
       const otp = Math.floor(1000 + Math.random() * 9000).toString(); // Generate a random 4-digit OTP
       await this.otpService.sendOtp(phoneNumber, otp); // Use the OTP service to send OTP
@@ -53,11 +49,6 @@ export class UserService {
 
   // Verify the provided OTP for the given phone number
   async verifyOtp(otp: string, phoneNumber: string): Promise<ApiResponse<any>> {
-    // Validate the OTP and phone number
-    if (!otp || !phoneNumber) {
-      throw new BadRequestException('OTP and phone number are required.');
-    }
-
     // Get the hashed OTP from Redis
     const hashedOtp = await this.redisService.get(phoneNumber);
 
@@ -111,10 +102,6 @@ export class UserService {
 
   // Register a new user with the provided user data
   async register(userData: any): Promise<ApiResponse<any>> {
-    if (!userData.otpToken) {
-      throw new BadRequestException('OTP token is required.');
-    }
-
     // Get the phone number from the otpToken
     const payload = this.jwtService.validateToken(userData.otpToken, 'otp');
 
@@ -134,25 +121,8 @@ export class UserService {
       );
     }
 
-    if (!userData.firstName) {
-      throw new BadRequestException('First name is required.');
-    }
-
-    if (!userData.lastName) {
-      throw new BadRequestException('Last name is required.');
-    }
-
-    if (!userData.gender) {
-      throw new BadRequestException("Gender is required. Use 'M' or 'F'.");
-    }
-
-    userData.gender = userData.gender.toLowerCase();
-    if (userData.gender !== 'm' && userData.gender !== 'f') {
-      throw new BadRequestException("Gender must be 'M' or 'F'.");
-    }
-
     // Validate user data
-    const { firstName, lastName, gender, phoneNumber, email, role } = userData;
+    const { firstName, lastName, gender, phoneNumber, email } = userData;
 
     // Create a new User entity
     const user = new User();
@@ -161,7 +131,7 @@ export class UserService {
     user.gender = gender;
     user.phoneNumber = phoneNumber;
     user.email = email;
-    user.role = role || 'client';
+    user.role = 'client';
 
     const accessToken = this.jwtService.generateToken(
       { id: user.id, phoneNumber: user.phoneNumber },
@@ -204,7 +174,9 @@ export class UserService {
   }
 
   // Refresh the access token with the provided refresh token
-  async refreshToken(refreshToken: string): Promise<ApiResponse<any>> {
+  async refreshToken(
+    refreshToken: string,
+  ): Promise<ApiResponse<{ accessToken: string }>> {
     if (!refreshToken) {
       throw new BadRequestException('Refresh token is required.');
     }

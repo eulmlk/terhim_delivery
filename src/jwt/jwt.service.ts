@@ -16,7 +16,7 @@ export class JwtService {
           : 'JWT_OTP_SECRET',
     );
     const expiresIn =
-      type === 'access' ? '5m' : type === 'refresh' ? '7d' : '10m';
+      type === 'access' ? '5m' : type === 'refresh' ? '7d' : '30m';
 
     return jwt.sign(payload, secret, { expiresIn });
   }

@@ -1,0 +1,15 @@
+import { Module } from '@nestjs/common';
+import { OrderService } from './order.service';
+import { OrderController } from './order.controller';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from 'src/domain/user.entity';
+import { Order } from 'src/domain/order.entity';
+import { JwtAuthGuard } from 'src/jwt/jwt.guard';
+import { JwtModule } from 'src/jwt/jwt.module';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([Order, User]), JwtModule],
+  providers: [OrderService, JwtAuthGuard],
+  controllers: [OrderController],
+})
+export class OrderModule {}

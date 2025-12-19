@@ -5,7 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Unique,
+  OneToMany,
 } from 'typeorm';
+import { Order } from './order.entity';
 
 @Entity('users') // Table name in the database
 @Unique(['phoneNumber', 'role']) // Composite unique constraint
@@ -36,4 +38,7 @@ export class User {
 
   @UpdateDateColumn() // Date and time when the user was last updated
   updatedAt: Date;
+
+  @OneToMany(() => Order, (order) => order.user)
+  orders: Order[];
 }

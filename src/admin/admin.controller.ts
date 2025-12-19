@@ -13,12 +13,11 @@ import { User } from 'src/domain/user.entity';
 import { CreateDriverDto } from './dto/create-driver.dto';
 import { ApiResponse as ResponseWrapper } from 'src/common/response.wrapper';
 import { UpdateDriverDto } from './dto/update-driver.dto';
+import { LoginDto } from './dto/admin-login.dto';
 
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {
-    adminService.createAdmin('admin', 'admin');
-  }
+  constructor(private readonly adminService: AdminService) {}
 
   @Get('drivers')
   async getAllDrivers(): Promise<ResponseWrapper<User[]>> {
@@ -57,5 +56,18 @@ export class AdminController {
   @HttpCode(204)
   async deleteDriver(@Param('id') id: string): Promise<void> {
     await this.adminService.deleteDriver(id);
+  }
+
+  @Post('login')
+  @HttpCode(200)
+  async login(
+    @Body() loginDto: LoginDto,
+  ): Promise<ResponseWrapper<{ accessToken: string; refreshToken: string }>> {
+    const token = await this.adminService.login(
+      loginDto.username,
+      loginDto.password,
+    );
+
+    return new ResponseWrapper('Login successful', 200, token);
   }
 }

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Admin } from 'src/domain/admin.entity';
@@ -10,6 +11,8 @@ import { Repository } from 'typeorm';
 import { CreateDriverDto } from './dto/create-driver.dto';
 import { validate as isValidUUID } from 'uuid';
 import { UpdateDriverDto } from './dto/update-driver.dto';
+import * as bcrypt from 'bcrypt';
+import { JwtService } from 'src/jwt/jwt.service';
 
 @Injectable()
 export class AdminService {
@@ -18,6 +21,7 @@ export class AdminService {
     private adminRepository: Repository<Admin>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    private readonly jwtService: JwtService,
   ) {}
 
   async createAdmin(username: string, password: string): Promise<void> {
@@ -27,7 +31,14 @@ export class AdminService {
       return;
     }
 
-    await this.adminRepository.create({ username, password });
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newAdmin = await this.adminRepository.create({
+      username,
+      password: hashedPassword,
+    });
+
+    await this.adminRepository.save(newAdmin);
   }
 
   async getAllDrivers(): Promise<User[]> {
@@ -80,5 +91,24 @@ export class AdminService {
     }
 
     await this.userRepository.delete(id);
+  }
+
+  async login(
+    username: string,
+    password: string,
+  ): Promise<{ accessToken: string; refreshToken: string }> {
+    const admin = await this.adminRepository.findOneBy({ username });
+
+    if (!admin || !bcrypt.compare(password, admin.password)) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // Generate a JWT token using your custom JwtService
+    const payload = { username: admin.username, sub: admin.id };
+
+    const refreshToken = this.jwtService.generateToken(payload, 'refresh');
+    const accessToken = this.jwtService.generateToken(payload, 'access');
+
+    return { accessToken, refreshToken };
   }
 }
