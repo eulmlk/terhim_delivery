@@ -43,7 +43,8 @@
     "rxjs": "^7.8.1",
     "swagger-ui-express": "^5.0.1",
     "twilio": "^5.3.7",
-    "typeorm": "^0.3.20"
+    "typeorm": "^0.3.20",
+    "uuid-validate": "^0.0.3"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.0.0",
@@ -55,6 +56,7 @@
     "@types/node": "^20.3.1",
     "@types/passport-jwt": "^4.0.1",
     "@types/supertest": "^6.0.0",
+    "@types/uuid-validate": "^0.0.3",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "eslint": "^8.0.0",

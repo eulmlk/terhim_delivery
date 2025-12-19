@@ -9,6 +9,13 @@ import { JwtService } from './jwt/jwt.service';
 import { JwtModule } from './jwt/jwt.module';
 import { OtpService } from './otp/otp.service';
 import { OtpModule } from './otp/otp.module';
+import { OrderModule } from './order/order.module';
+import { DriverModule } from './driver/driver.module';
+import { RestaurantModule } from './restaurant/restaurant.module';
+import { AdminModule } from './admin/admin.module';
+import { InitModule } from './init/init.module';
+import { InitService } from './init/init.service';
+import { AdminService } from './admin/admin.service';
 
 @Module({
   imports: [
@@ -25,6 +32,9 @@ import { OtpModule } from './otp/otp.module';
         database: dbConfig.database, // Set the database name
         entities: [__dirname + '/**/*.entity{.ts,.js}'], // Specify the entities to be used by TypeORM
         synchronize: true, // Disable in production - this option synchronizes the database schema with the entities
+        ssl: {
+          rejectUnauthorized: false,
+        },
       }),
     }),
     HealthModule,
@@ -32,7 +42,12 @@ import { OtpModule } from './otp/otp.module';
     RedisModule,
     JwtModule,
     OtpModule,
+    OrderModule,
+    DriverModule,
+    RestaurantModule,
+    AdminModule,
+    InitModule,
   ],
-  providers: [JwtService, OtpService],
+  providers: [JwtService, OtpService, InitService],
 })
-export class AppModule { }
+export class AppModule {}

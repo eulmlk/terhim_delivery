@@ -1,10 +1,21 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
 
 // Create a Nest application
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Use ValidationPipe globally to enable validation
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // Removes properties that are not in the DTO
+      forbidNonWhitelisted: true, // Throws an error if non-whitelisted properties are included
+      transform: true, // Automatically transforms payloads to be instances of DTO classes
+      enableDebugMessages: true, // Enable debug messages for validation errors
+    }),
+  );
 
   // Swagger Configuration
   const config = new DocumentBuilder()
