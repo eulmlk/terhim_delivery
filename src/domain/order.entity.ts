@@ -15,7 +15,7 @@ export class Order {
   id: string;
 
   @Column()
-  status: string; // 'pending', 'accepted', 'rejected', 'completed'
+  status: string; // 'pending', 'accepted', 'rejected', 'completed', 'cancelled'
 
   @Column('timestamp', { default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
