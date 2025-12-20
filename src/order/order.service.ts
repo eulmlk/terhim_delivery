@@ -10,6 +10,7 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { Order } from 'src/domain/order.entity';
 import { User } from 'src/domain/user.entity';
 import { validate as isValidUUID } from 'uuid';
+import { Menu } from 'src/domain/menu.entity';
 
 @Injectable()
 export class OrderService {
@@ -18,6 +19,8 @@ export class OrderService {
     private readonly orderRepository: Repository<Order>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(Menu)
+    private readonly menuRepository: Repository<Menu>,
   ) {}
 
   private async validateUserId(userId: string): Promise<void> {
@@ -54,9 +57,18 @@ export class OrderService {
       where: { id: userId },
     });
 
+    const menuItems = await this.menuRepository.findByIds(
+      createOrderDto.menuItemIds,
+    ); // Fetch menu items
+
+    if (menuItems.length !== createOrderDto.menuItemIds.length) {
+      throw new NotFoundException('Some menu items were not found');
+    }
+
     const order = this.orderRepository.create({
       ...createOrderDto,
       user,
+      menuItems, // Associate fetched menu items
       status: 'pending',
     });
 
@@ -78,6 +90,7 @@ export class OrderService {
 
     return await this.orderRepository.find({
       where: { user: { id: userId } }, // Filter by userId
+      relations: ['menuItems'], // Include menuItems in the response
     });
   }
 
@@ -87,7 +100,7 @@ export class OrderService {
 
     const order = await this.orderRepository.findOne({
       where: { id: orderId, user: { id: userId } },
-      relations: ['user'],
+      relations: ['user', 'menuItems'],
     });
 
     if (!order) {
@@ -130,7 +143,7 @@ export class OrderService {
   async getAllPendingOrders(): Promise<Order[]> {
     return await this.orderRepository.find({
       where: { status: 'pending' },
-      relations: ['user'],
+      relations: ['user', 'menuItems'],
     });
   }
 
@@ -139,7 +152,7 @@ export class OrderService {
 
     const order = await this.orderRepository.findOne({
       where: { id: orderId, status: 'pending' },
-      relations: ['user'],
+      relations: ['user', 'menuItems'],
     });
     if (!order) {
       throw new ForbiddenException('Pending order not found');
