@@ -16,14 +16,20 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
 import { Roles } from 'src/jwt/role.decorator';
 import { RolesGuard } from 'src/jwt/role.guard';
-import { ApiResponse, ApiTags, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiResponse,
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { ApiResponse as ResponseWrapper } from 'src/common/response.wrapper';
 
-@ApiTags('orders')
+@ApiTags('Orders')
 @Controller('orders')
 export class OrderController {
   constructor(private readonly orderService: OrderService) {}
 
+  @ApiBearerAuth('token')
   @Post()
   @UseGuards(JwtAuthGuard, new RolesGuard('client'))
   @Roles('client')
@@ -86,6 +92,7 @@ export class OrderController {
     return new ResponseWrapper('Order created successfully', 201, order);
   }
 
+  @ApiBearerAuth('token')
   @Get()
   @UseGuards(JwtAuthGuard, new RolesGuard('client'))
   @Roles('client')
@@ -111,6 +118,7 @@ export class OrderController {
     return new ResponseWrapper('Orders fetched successfully', 200, orders);
   }
 
+  @ApiBearerAuth('token')
   @Get(':id')
   @UseGuards(JwtAuthGuard, new RolesGuard('client'))
   @Roles('client')
@@ -141,6 +149,7 @@ export class OrderController {
     return new ResponseWrapper('Order fetched successfully', 200, order);
   }
 
+  @ApiBearerAuth('token')
   @Put(':id')
   @UseGuards(JwtAuthGuard, new RolesGuard('client'))
   @Roles('client')
@@ -176,6 +185,7 @@ export class OrderController {
     return new ResponseWrapper('Order updated successfully', 200, updatedOrder);
   }
 
+  @ApiBearerAuth('token')
   @Delete(':id')
   @UseGuards(JwtAuthGuard, new RolesGuard('client'))
   @Roles('client')

@@ -10,7 +10,12 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiOperation,
+  ApiResponse as SwaggerApiResponse,
+} from '@nestjs/swagger';
 import { RestaurantService } from './restaurant.service';
 import { CreateRestaurantDto } from './dto/create-restaurant.dto';
 import { UpdateRestaurantDto } from './dto/update-restaurant.dto';
@@ -30,9 +35,33 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Get()
+  @ApiOperation({
+    summary: 'Retrieve all restaurants',
+    description: 'Fetch a paginated list of all restaurants.',
+  })
+  @SwaggerApiResponse({
+    status: 200,
+    description: 'Restaurants retrieved successfully.',
+    schema: {
+      example: {
+        message: 'Restaurants retrieved successfully',
+        statusCode: 200,
+        data: [
+          {
+            id: 'a1b2c3d4-e5f6-7890-1234-56789abcdef0',
+            name: 'Best Restaurant',
+            description: 'Serves the best dishes.',
+            location: 'New York, USA',
+            createdAt: '2024-12-19T12:34:56.789Z',
+            updatedAt: '2024-12-19T12:34:56.789Z',
+          },
+        ],
+      },
+    },
+  })
   async getAllRestaurants(
-    @Query('page') page: number = 1, // Default page is 1
-    @Query('limit') limit: number = 10, // Default limit is 10
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
   ): Promise<ApiResponse<Restaurant[]>> {
     const data = await this.restaurantService.getAllRestaurants(page, limit);
     return new ApiResponse(
@@ -44,6 +73,39 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Get(':id')
+  @ApiOperation({
+    summary: 'Retrieve a restaurant by ID',
+    description: 'Fetch details of a specific restaurant by its ID.',
+  })
+  @SwaggerApiResponse({
+    status: 200,
+    description: 'Restaurant retrieved successfully.',
+    schema: {
+      example: {
+        message: 'Restaurant retrieved successfully',
+        statusCode: 200,
+        data: {
+          id: 'a1b2c3d4-e5f6-7890-1234-56789abcdef0',
+          name: 'Best Restaurant',
+          description: 'Serves the best dishes.',
+          location: 'New York, USA',
+          createdAt: '2024-12-19T12:34:56.789Z',
+          updatedAt: '2024-12-19T12:34:56.789Z',
+        },
+      },
+    },
+  })
+  @SwaggerApiResponse({
+    status: 404,
+    description: 'Restaurant not found.',
+    schema: {
+      example: {
+        message: 'Restaurant not found',
+        statusCode: 404,
+        data: null,
+      },
+    },
+  })
   async getRestaurant(
     @Param('id') id: string,
   ): Promise<ApiResponse<Restaurant>> {
@@ -66,6 +128,28 @@ export class RestaurantController {
   @Post()
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Create a new restaurant',
+    description: 'Allows an admin to create a new restaurant.',
+  })
+  @SwaggerApiResponse({
+    status: 201,
+    description: 'Restaurant created successfully.',
+    schema: {
+      example: {
+        message: 'Restaurant created successfully',
+        statusCode: 201,
+        data: {
+          id: 'a1b2c3d4-e5f6-7890-1234-56789abcdef0',
+          name: 'New Restaurant',
+          description: 'Exciting new dishes.',
+          location: 'Los Angeles, USA',
+          createdAt: '2024-12-19T12:34:56.789Z',
+          updatedAt: '2024-12-19T12:34:56.789Z',
+        },
+      },
+    },
+  })
   async addRestaurant(
     @Body() createRestaurantDto: CreateRestaurantDto,
   ): Promise<ApiResponse<Restaurant>> {
@@ -82,6 +166,39 @@ export class RestaurantController {
   @Put(':id')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Update a restaurant',
+    description: 'Allows an admin to update restaurant details.',
+  })
+  @SwaggerApiResponse({
+    status: 200,
+    description: 'Restaurant updated successfully.',
+    schema: {
+      example: {
+        message: 'Restaurant updated successfully',
+        statusCode: 200,
+        data: {
+          id: 'a1b2c3d4-e5f6-7890-1234-56789abcdef0',
+          name: 'Updated Restaurant',
+          description: 'Refreshed menu and decor.',
+          location: 'Miami, USA',
+          createdAt: '2024-12-19T12:34:56.789Z',
+          updatedAt: '2024-12-19T12:34:56.789Z',
+        },
+      },
+    },
+  })
+  @SwaggerApiResponse({
+    status: 404,
+    description: 'Restaurant not found.',
+    schema: {
+      example: {
+        message: 'Restaurant not found',
+        statusCode: 404,
+        data: null,
+      },
+    },
+  })
   async updateRestaurant(
     @Param('id') id: string,
     @Body() updateRestaurantDto: UpdateRestaurantDto,
@@ -108,6 +225,21 @@ export class RestaurantController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Delete a restaurant',
+    description: 'Allows an admin to delete a restaurant by its ID.',
+  })
+  @SwaggerApiResponse({
+    status: 204,
+    description: 'Restaurant deleted successfully.',
+    schema: {
+      example: {
+        message: 'Restaurant deleted successfully',
+        statusCode: 204,
+        data: null,
+      },
+    },
+  })
   async deleteRestaurant(@Param('id') id: string): Promise<ApiResponse<null>> {
     await this.restaurantService.deleteRestaurant(id);
     return new ApiResponse(
@@ -119,10 +251,32 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Get('/:id/menus')
+  @ApiOperation({
+    summary: 'Retrieve all menus of a restaurant',
+    description: 'Fetch all menus associated with a specific restaurant.',
+  })
+  @SwaggerApiResponse({
+    status: 200,
+    description: 'Menus retrieved successfully.',
+    schema: {
+      example: {
+        message: 'Menus retrieved successfully',
+        statusCode: 200,
+        data: [
+          {
+            id: 'm1n2o3p4-q5r6-7890-1234-56789stuvwxy',
+            name: 'Lunch Specials',
+            description: 'Affordable and tasty.',
+            price: '15.00',
+          },
+        ],
+      },
+    },
+  })
   async getAllMenusByRestaurant(
     @Param('id') restaurantId: string,
-    @Query('page') page: number = 1, // Default page is 1
-    @Query('limit') limit: number = 10, // Default limit is 10
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
   ): Promise<ApiResponse<Menu[]>> {
     const data = await this.restaurantService.getMenusByRestaurant(
       restaurantId,
@@ -134,7 +288,27 @@ export class RestaurantController {
 
   @ApiBearerAuth('token')
   @Get('/:id/menus/:menuId')
-  async getMenu(
+  @ApiOperation({
+    summary: 'Retrieve a menu by ID',
+    description: 'Fetch details of a specific menu by its ID in a restaurant.',
+  })
+  @SwaggerApiResponse({
+    status: 200,
+    description: 'Menu retrieved successfully.',
+    schema: {
+      example: {
+        message: 'Menu retrieved successfully',
+        statusCode: 200,
+        data: {
+          id: 'm1n2o3p4-q5r6-7890-1234-56789stuvwxy',
+          name: 'Lunch Specials',
+          description: 'Affordable and tasty.',
+          price: '15.00',
+        },
+      },
+    },
+  })
+  async getMenuById(
     @Param('id') restaurantId: string,
     @Param('menuId') menuId: string,
   ): Promise<ApiResponse<Menu>> {
@@ -146,22 +320,61 @@ export class RestaurantController {
   @Post('/:id/menus')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Add a new menu to a restaurant',
+    description: 'Allows an admin to add a menu to a specific restaurant.',
+  })
+  @SwaggerApiResponse({
+    status: 201,
+    description: 'Menu added successfully.',
+    schema: {
+      example: {
+        message: 'Menu added successfully',
+        statusCode: 201,
+        data: {
+          id: 'm1n2o3p4-q5r6-7890-1234-56789stuvwxy',
+          name: 'Dinner Specials',
+          description: 'Sumptuous delights.',
+          price: '25.00',
+        },
+      },
+    },
+  })
   async addMenu(
-    @Param('id') id: string,
+    @Param('id') restaurantId: string,
     @Body() createMenuDto: CreateMenuDto,
   ): Promise<ApiResponse<Menu>> {
-    const data = await this.restaurantService.addMenu(id, createMenuDto);
-    return new ApiResponse(
-      'Menu created successfully',
-      HttpStatus.CREATED,
-      data,
+    const data = await this.restaurantService.addMenu(
+      restaurantId,
+      createMenuDto,
     );
+    return new ApiResponse('Menu added successfully', HttpStatus.CREATED, data);
   }
 
   @ApiBearerAuth('token')
   @Put('/:id/menus/:menuId')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Update a menu',
+    description: 'Allows an admin to update a menu in a specific restaurant.',
+  })
+  @SwaggerApiResponse({
+    status: 200,
+    description: 'Menu updated successfully.',
+    schema: {
+      example: {
+        message: 'Menu updated successfully',
+        statusCode: 200,
+        data: {
+          id: 'm1n2o3p4-q5r6-7890-1234-56789stuvwxy',
+          name: 'Updated Lunch Specials',
+          description: 'Revised offerings.',
+          price: '17.50',
+        },
+      },
+    },
+  })
   async updateMenu(
     @Param('id') restaurantId: string,
     @Param('menuId') menuId: string,
@@ -179,6 +392,21 @@ export class RestaurantController {
   @Delete('/:id/menus/:menuId')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Delete a menu',
+    description: 'Allows an admin to delete a menu in a specific restaurant.',
+  })
+  @SwaggerApiResponse({
+    status: 204,
+    description: 'Menu deleted successfully.',
+    schema: {
+      example: {
+        message: 'Menu deleted successfully',
+        statusCode: 204,
+        data: null,
+      },
+    },
+  })
   async deleteMenu(
     @Param('id') restaurantId: string,
     @Param('menuId') menuId: string,
