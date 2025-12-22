@@ -16,6 +16,7 @@ import { AdminModule } from './admin/admin.module';
 import { InitModule } from './init/init.module';
 import { InitService } from './init/init.service';
 import { AdminService } from './admin/admin.service';
+import { MenuModule } from './menu/menu.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { AdminService } from './admin/admin.service';
     RestaurantModule,
     AdminModule,
     InitModule,
+    MenuModule,
   ],
   providers: [JwtService, OtpService, InitService],
 })

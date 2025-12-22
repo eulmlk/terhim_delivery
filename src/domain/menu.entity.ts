@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { Restaurant } from './restaurant.entity';
 import { Order } from './order.entity';
+import { User } from './user.entity';
 
 @Entity()
 export class Menu {
@@ -30,4 +31,8 @@ export class Menu {
   // The reverse side of the many-to-many relationship with Order
   @ManyToMany(() => Order, (order) => order.menuItems)
   orders: Order[];
+
+  // The reverse side of the many-to-many relationship with User
+  @ManyToMany(() => User, (user) => user.likedMenus)
+  likedBy: User[];
 }
