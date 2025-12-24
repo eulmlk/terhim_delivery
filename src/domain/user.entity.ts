@@ -36,6 +36,9 @@ export class User {
   @Column({ nullable: true }) // Optional field for user's email
   email?: string;
 
+  @Column({ nullable: true }) // Optional field for user's profile picture
+  profilePicture?: string;
+
   @CreateDateColumn() // Date and time when the user was created
   createdAt: Date;
 
