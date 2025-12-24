@@ -9,12 +9,15 @@ import {
   HttpStatus,
   Query,
   UseGuards,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiTags,
   ApiOperation,
   ApiResponse as SwaggerApiResponse,
+  ApiConsumes,
 } from '@nestjs/swagger';
 import { RestaurantService } from './restaurant.service';
 import { CreateRestaurantDto } from './dto/create-restaurant.dto';
@@ -27,6 +30,7 @@ import { Roles } from 'src/jwt/role.decorator';
 import { Menu } from 'src/domain/menu.entity';
 import { CreateMenuDto } from './dto/create-menu.dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @ApiTags('Restaurants')
 @Controller('restaurants')
@@ -324,6 +328,8 @@ export class RestaurantController {
     summary: 'Add a new menu to a restaurant',
     description: 'Allows an admin to add a menu to a specific restaurant.',
   })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('image'))
   @SwaggerApiResponse({
     status: 201,
     description: 'Menu added successfully.',
@@ -342,11 +348,13 @@ export class RestaurantController {
   })
   async addMenu(
     @Param('id') restaurantId: string,
+    @UploadedFile() image: Express.Multer.File,
     @Body() createMenuDto: CreateMenuDto,
   ): Promise<ApiResponse<Menu>> {
     const data = await this.restaurantService.addMenu(
       restaurantId,
       createMenuDto,
+      image,
     );
     return new ApiResponse('Menu added successfully', HttpStatus.CREATED, data);
   }
@@ -359,6 +367,8 @@ export class RestaurantController {
     summary: 'Update a menu',
     description: 'Allows an admin to update a menu in a specific restaurant.',
   })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('image'))
   @SwaggerApiResponse({
     status: 200,
     description: 'Menu updated successfully.',
@@ -378,12 +388,14 @@ export class RestaurantController {
   async updateMenu(
     @Param('id') restaurantId: string,
     @Param('menuId') menuId: string,
+    @UploadedFile() image: Express.Multer.File,
     @Body() updateMenuDto: UpdateMenuDto,
   ): Promise<ApiResponse<Menu>> {
     const data = await this.restaurantService.updateMenu(
       restaurantId,
       menuId,
       updateMenuDto,
+      image,
     );
     return new ApiResponse('Menu updated successfully', HttpStatus.OK, data);
   }

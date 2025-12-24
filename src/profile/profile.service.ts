@@ -35,7 +35,6 @@ export class ProfileService {
       );
 
       profilePictureUrl = uploadResult.secure_url;
-      console.log('profilePictureUrl', profilePictureUrl);
     }
 
     // Update user data

@@ -12,6 +12,7 @@ import { validate as isValidUUID } from 'uuid';
 import { Menu } from 'src/domain/menu.entity';
 import { CreateMenuDto } from './dto/create-menu.dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
+import { CloudService } from 'src/cloud/cloud.service';
 
 @Injectable()
 export class RestaurantService {
@@ -20,6 +21,7 @@ export class RestaurantService {
     private readonly restaurantRepository: Repository<Restaurant>,
     @InjectRepository(Menu)
     private readonly menuRepository: Repository<Menu>,
+    private readonly cloudService: CloudService,
   ) {}
 
   async getAllRestaurants(
@@ -149,6 +151,7 @@ export class RestaurantService {
   async addMenu(
     restaurantId: string,
     createMenuDto: CreateMenuDto,
+    image: Express.Multer.File,
   ): Promise<Menu> {
     // Validate restaurantId
     if (!isValidUUID(restaurantId)) {
@@ -158,18 +161,34 @@ export class RestaurantService {
     const restaurant = await this.restaurantRepository.findOne({
       where: { id: restaurantId },
     });
+
     if (!restaurant) {
       throw new NotFoundException('Restaurant not found');
     }
 
+    // Create menu and save it to generate the ID
     const menu = this.menuRepository.create({ ...createMenuDto, restaurant });
-    return await this.menuRepository.save(menu);
+    const savedMenu = await this.menuRepository.save(menu); // ID is generated here
+
+    // Upload the image if provided
+    if (image) {
+      const uploadResult = await this.cloudService.uploadMedia(
+        image.buffer,
+        `menu_images/${savedMenu.id}`, // Use the generated ID
+      );
+
+      savedMenu.image = uploadResult.secure_url; // Update the menu with the image URL
+      await this.menuRepository.save(savedMenu); // Save the updated menu
+    }
+
+    return savedMenu;
   }
 
   async updateMenu(
     restaurantId: string,
     menuId: string,
     updateMenuDto: UpdateMenuDto,
+    image: Express.Multer.File,
   ): Promise<Menu> {
     // Validate IDs
     if (!isValidUUID(restaurantId)) {
@@ -190,6 +209,18 @@ export class RestaurantService {
     }
 
     Object.assign(menu, updateMenuDto);
+    let imageUrl: string | null = null;
+
+    if (image) {
+      const uploadResult = await this.cloudService.uploadMedia(
+        image.buffer,
+        `menu_images/${menu.id}`,
+      );
+
+      imageUrl = uploadResult.secure_url;
+      menu.image = imageUrl;
+    }
+
     return this.menuRepository.save(menu);
   }
 

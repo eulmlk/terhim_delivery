@@ -23,6 +23,9 @@ export class Menu {
   @Column('decimal', { precision: 10, scale: 2 }) // To handle prices
   price: number;
 
+  @Column({ nullable: true }) // Optional field for user's profile picture
+  image?: string;
+
   @ManyToOne(() => Restaurant, (restaurant) => restaurant.menus, {
     onDelete: 'CASCADE',
   })

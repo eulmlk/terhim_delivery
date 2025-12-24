@@ -9,7 +9,12 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ProfileService } from './profile.service';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UpdateProfileDto } from './dto/update-profile';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
@@ -28,6 +33,7 @@ export class ProfileController {
   @UseGuards(JwtAuthGuard, new RolesGuard('client'))
   @Roles('client')
   @UseInterceptors(FileInterceptor('profilePicture'))
+  @ApiConsumes('multipart/form-data')
   async updateProfile(
     @Req() request: Request,
     @UploadedFile() profilePicture: Express.Multer.File,
