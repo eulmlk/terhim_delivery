@@ -17,6 +17,9 @@ import { InitModule } from './init/init.module';
 import { InitService } from './init/init.service';
 import { AdminService } from './admin/admin.service';
 import { MenuModule } from './menu/menu.module';
+import { PaymentModule } from './payment/payment.module';
+import { CloudModule } from './cloud/cloud.module';
+import { ProfileModule } from './profile/profile.module';
 
 @Module({
   imports: [
@@ -49,6 +52,9 @@ import { MenuModule } from './menu/menu.module';
     AdminModule,
     InitModule,
     MenuModule,
+    PaymentModule,
+    CloudModule,
+    ProfileModule,
   ],
   providers: [JwtService, OtpService, InitService],
 })

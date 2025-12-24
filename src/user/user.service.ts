@@ -101,7 +101,7 @@ export class UserService {
   }
 
   // Register a new user with the provided user data
-  async register(userData: any): Promise<ApiResponse<any>> {
+  async register(userData: RegisterUserDto): Promise<ApiResponse<any>> {
     // Get the phone number from the otpToken
     const payload = this.jwtService.validateToken(userData.otpToken, 'otp');
 
@@ -109,10 +109,8 @@ export class UserService {
       throw new BadRequestException('Phone number is required.');
     }
 
-    userData.phoneNumber = payload.phoneNumber;
-
     const existingUser = await this.userRepository.findOne({
-      where: { phoneNumber: userData.phoneNumber },
+      where: { phoneNumber: payload.phoneNumber },
     });
 
     if (existingUser) {
@@ -121,16 +119,13 @@ export class UserService {
       );
     }
 
-    // Validate user data
-    const { firstName, lastName, gender, phoneNumber, email } = userData;
-
     // Create a new User entity
     const user = new User();
-    user.firstName = firstName;
-    user.lastName = lastName;
-    user.gender = gender;
-    user.phoneNumber = phoneNumber;
-    user.email = email;
+    user.firstName = userData.firstName;
+    user.lastName = userData.lastName;
+    user.gender = userData.gender;
+    user.phoneNumber = payload.phoneNumber;
+    user.email = userData.email;
     user.role = 'client';
 
     const accessToken = this.jwtService.generateToken(

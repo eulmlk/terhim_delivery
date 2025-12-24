@@ -9,7 +9,6 @@ import {
 import { UserService } from './user.service';
 import {
   ApiBearerAuth,
-  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,

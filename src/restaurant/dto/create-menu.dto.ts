@@ -1,5 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  isNotEmpty,
+  IsNotEmpty,
+  IsNumber,
+  isString,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateMenuDto {
   @ApiProperty()
@@ -15,5 +23,6 @@ export class CreateMenuDto {
   @ApiProperty()
   @IsNotEmpty()
   @IsNumber()
+  @Type(() => Number)
   price: number;
 }
