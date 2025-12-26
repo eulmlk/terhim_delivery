@@ -14,11 +14,6 @@ export class MakePaymentDto {
   @IsNotEmpty()
   orderId: string; // UUID of the order
 
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  paymentMethod: string; // Payment method used
-
   @ApiProperty({ title: 'Callback URL', description: 'URL to verify payment' })
   @IsUrl()
   @IsNotEmpty()

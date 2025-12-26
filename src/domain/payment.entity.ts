@@ -10,7 +10,7 @@ import { User } from './user.entity';
 
 @Entity()
 export class Payment {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn()
   id: string;
 
   @ManyToOne(() => User, (user) => user.paymentsMade, { onDelete: 'CASCADE' })

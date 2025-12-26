@@ -13,6 +13,7 @@ import { Menu } from 'src/domain/menu.entity';
 import axios from 'axios';
 import { validate as isValidUUID } from 'uuid';
 import { VerifyPaymentDto } from './dto/verify-payment.dto';
+import { Payment } from 'src/domain/payment.entity';
 
 @Injectable()
 export class PaymentService {
@@ -21,8 +22,8 @@ export class PaymentService {
     private readonly orderRepository: Repository<Order>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-    @InjectRepository(Menu)
-    private readonly menuRepository: Repository<Menu>,
+    @InjectRepository(Payment)
+    private readonly paymentRepository: Repository<Payment>,
   ) {}
 
   async makePayment(userId: any, makePaymentDto: MakePaymentDto) {
@@ -105,6 +106,15 @@ export class PaymentService {
       await this.orderRepository.save(order); // Save the updated order
 
       if (response.data.status === 'success') {
+        const payment = this.paymentRepository.create({
+          payer: user,
+          amount: amount,
+          paymentDate: new Date(),
+          paymentMethod: 'chapa',
+        });
+
+        await this.paymentRepository.save(payment);
+
         return {
           checkoutUrl: response.data.data.checkout_url,
           txRef: txRef,
