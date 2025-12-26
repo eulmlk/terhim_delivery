@@ -1,10 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { MakePaymentDto } from './dto/make-payment.dto';
 import { Order } from 'src/domain/order.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from 'src/domain/user.entity';
 import { Menu } from 'src/domain/menu.entity';
+import axios from 'axios';
+import { validate as isValidUUID } from 'uuid';
+import { VerifyPaymentDto } from './dto/verify-payment.dto';
 
 @Injectable()
 export class PaymentService {
@@ -17,7 +25,119 @@ export class PaymentService {
     private readonly menuRepository: Repository<Menu>,
   ) {}
 
-  makePayment(userId: any, makePaymentDto: MakePaymentDto) {
-    throw new Error('Method not implemented.');
+  async makePayment(userId: any, makePaymentDto: MakePaymentDto) {
+    // Validate user ID
+    if (!isValidUUID(userId)) {
+      throw new BadRequestException('Invalid user ID');
+    }
+
+    // Fetch user details
+    const user = await this.userRepository.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Validate order ID
+    if (!isValidUUID(makePaymentDto.orderId)) {
+      throw new BadRequestException('Invalid order ID');
+    }
+
+    // Fetch order details
+    const order = await this.orderRepository.findOne({
+      where: { id: makePaymentDto.orderId },
+      relations: ['items', 'items.menuItem'],
+    });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    if (order.status === 'paid') {
+      throw new BadRequestException('Order has already been paid for');
+    }
+
+    if (order.status === 'cancelled') {
+      throw new BadRequestException('Order has been cancelled');
+    }
+
+    if (order.status === 'payment_pending') {
+      throw new BadRequestException('Payment is already pending');
+    }
+
+    let amount = 0;
+
+    // Calculate total amount
+    order.items.forEach((item) => {
+      amount += item.quantity * item.menuItem.price;
+    });
+
+    const txRef = `order-${order.id}-${Date.now()}`; // Generate transaction reference
+
+    // Prepare request payload
+    const payload = {
+      amount: amount,
+      currency: 'ETB',
+      first_name: user.firstName,
+      last_name: user.lastName,
+      phone_number: user.phoneNumber,
+      tx_ref: txRef,
+      callback_url: makePaymentDto.callbackUrl,
+      return_url: makePaymentDto.returnUrl,
+      meta: {
+        hide_receipt: 'true',
+      },
+    };
+
+    try {
+      // Make API request to initialize payment
+      const response = await axios.post(
+        process.env.CHAPA_INITIALIZE_URL,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${process.env.CHAPA_SECRET_KEY}`,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+
+      order.status = 'payment_pending'; // Update order status
+      await this.orderRepository.save(order); // Save the updated order
+
+      if (response.data.status === 'success') {
+        return {
+          checkoutUrl: response.data.data.checkout_url,
+          txRef: txRef,
+        };
+      }
+
+      throw new InternalServerErrorException('Payment failed');
+    } catch (error) {
+      console.error(error.response.data);
+      throw new InternalServerErrorException('Payment failed');
+    }
+  }
+
+  async verifyPayment(verifyPaymentDto: VerifyPaymentDto) {
+    try {
+      // Make API request to verify payment
+      const response = await axios.get(
+        `${process.env.CHAPA_VERIFY_URL}/${verifyPaymentDto.txRef}`,
+        {
+          headers: {
+            Authorization: `Bearer ${process.env.CHAPA_SECRET_KEY}`,
+          },
+        },
+      );
+
+      const result = response.data;
+      if (result.status === 'success') {
+        return result.data; // Return transaction details
+      } else {
+        throw new BadRequestException('Payment verification failed');
+      }
+    } catch (error) {
+      throw new BadRequestException(error.response.data.message);
+    }
   }
 }
