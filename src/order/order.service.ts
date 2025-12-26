@@ -2,6 +2,7 @@ import {
   Injectable,
   ForbiddenException,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -11,6 +12,7 @@ import { Order } from 'src/domain/order.entity';
 import { User } from 'src/domain/user.entity';
 import { validate as isValidUUID } from 'uuid';
 import { Menu } from 'src/domain/menu.entity';
+import { OrderItem } from 'src/domain/order-item.entity';
 
 @Injectable()
 export class OrderService {
@@ -21,6 +23,8 @@ export class OrderService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Menu)
     private readonly menuRepository: Repository<Menu>,
+    @InjectRepository(OrderItem)
+    private readonly orderItemRepository: Repository<OrderItem>,
   ) {}
 
   private async validateUserId(userId: string): Promise<void> {
@@ -57,20 +61,37 @@ export class OrderService {
       where: { id: userId },
     });
 
-    const menuItems = await this.menuRepository.findByIds(
-      createOrderDto.menuItemIds,
-    ); // Fetch menu items
+    const menuItems: OrderItem[] = [];
 
-    if (menuItems.length !== createOrderDto.menuItemIds.length) {
-      throw new NotFoundException('Some menu items were not found');
+    for (const item of createOrderDto.items) {
+      if (!isValidUUID(item.menuItemId)) {
+        throw new BadRequestException('Invalid menu item ID format');
+      }
+
+      const menuItem = await this.menuRepository.findOne({
+        where: { id: item.menuItemId },
+      });
+
+      if (!menuItem) {
+        throw new NotFoundException('Menu item not found');
+      }
+
+      menuItems.push(
+        this.orderItemRepository.create({
+          menuItem,
+          quantity: item.quantity,
+        }),
+      );
     }
 
-    const order = this.orderRepository.create({
+    const orderData = {
       ...createOrderDto,
-      user,
-      menuItems, // Associate fetched menu items
       status: 'pending',
-    });
+    };
+
+    const order = this.orderRepository.create(orderData);
+    order.user = user;
+    order.items = menuItems;
 
     return await this.orderRepository.save(order);
   }
@@ -90,7 +111,7 @@ export class OrderService {
 
     return await this.orderRepository.find({
       where: { user: { id: userId } }, // Filter by userId
-      relations: ['menuItems'], // Include menuItems in the response
+      relations: ['items'], // Include menuItems in the response
     });
   }
 
@@ -100,7 +121,7 @@ export class OrderService {
 
     const order = await this.orderRepository.findOne({
       where: { id: orderId, user: { id: userId } },
-      relations: ['user', 'menuItems'],
+      relations: ['user', 'items'],
     });
 
     if (!order) {
@@ -123,6 +144,22 @@ export class OrderService {
       throw new ForbiddenException('Only pending orders can be updated');
     }
 
+    for (const item of updateOrderDto.items) {
+      if (!isValidUUID(item.menuItemId)) {
+        throw new BadRequestException(
+          'Invalid menu item ID format: ' + item.menuItemId,
+        );
+      }
+
+      const menuItem = await this.menuRepository.findOne({
+        where: { id: item.menuItemId },
+      });
+
+      if (!menuItem) {
+        throw new NotFoundException('Menu item not found: ' + item.menuItemId);
+      }
+    }
+
     Object.assign(order, updateOrderDto);
     return await this.orderRepository.save(order);
   }
@@ -143,7 +180,7 @@ export class OrderService {
   async getAllPendingOrders(): Promise<Order[]> {
     return await this.orderRepository.find({
       where: { status: 'pending' },
-      relations: ['user', 'menuItems'],
+      relations: ['user', 'items'],
     });
   }
 
@@ -152,7 +189,7 @@ export class OrderService {
 
     const order = await this.orderRepository.findOne({
       where: { id: orderId, status: 'pending' },
-      relations: ['user', 'menuItems'],
+      relations: ['user', 'items'],
     });
     if (!order) {
       throw new ForbiddenException('Pending order not found');

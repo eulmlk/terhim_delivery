@@ -7,9 +7,13 @@ import { Order } from 'src/domain/order.entity';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
 import { JwtModule } from 'src/jwt/jwt.module';
 import { Menu } from 'src/domain/menu.entity';
+import { OrderItem } from 'src/domain/order-item.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order, User, Menu]), JwtModule],
+  imports: [
+    TypeOrmModule.forFeature([Order, User, Menu, OrderItem]),
+    JwtModule,
+  ],
   providers: [OrderService, JwtAuthGuard],
   controllers: [OrderController],
 })
