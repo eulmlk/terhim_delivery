@@ -1,18 +1,34 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsArray, IsNotEmpty, isEnum, IsEnum } from 'class-validator';
+import {
+  IsString,
+  IsArray,
+  IsNotEmpty,
+  IsEnum,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import { OrderItemDto } from './order-item.dto';
 
 export class CreateOrderDto {
-  @ApiProperty()
+  @ApiProperty({ description: 'Delivery address for the order' })
   @IsString()
   @IsNotEmpty()
   address: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    description: 'Array of menu item–quantity pairs',
+    type: [OrderItemDto],
+  })
   @IsArray()
-  @IsNotEmpty()
-  menuItemIds: string[]; // Array of menu item (menuId) UUIDs
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  items: OrderItemDto[];
 
-  @ApiProperty()
+  @ApiProperty({
+    description: 'Status of the order',
+    enum: ['pending', 'accepted', 'rejected', 'completed'],
+    default: 'pending',
+  })
   @IsEnum(['pending', 'accepted', 'rejected', 'completed'])
   status: string = 'pending';
 }

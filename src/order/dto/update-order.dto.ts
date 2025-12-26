@@ -1,11 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsEnum, IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsEnum, IsOptional, ValidateNested } from 'class-validator';
+import { OrderItemDto } from './order-item.dto';
 
 export class UpdateOrderDto {
   @ApiProperty()
   @IsArray()
   @IsOptional()
-  menuItemIds?: string[]; // Optional array of menu item (menuId) UUIDs
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  items: OrderItemDto[];
 
   @ApiProperty()
   @IsEnum(['pending', 'accepted', 'rejected', 'completed'])
