@@ -6,9 +6,10 @@ import { Menu } from 'src/domain/menu.entity';
 import { User } from 'src/domain/user.entity';
 import { JwtModule } from 'src/jwt/jwt.module';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
+import { Rating } from 'src/domain/rating.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Menu, User]), JwtModule],
+  imports: [TypeOrmModule.forFeature([Menu, User, Rating]), JwtModule],
   providers: [MenuService, JwtAuthGuard],
   controllers: [MenuController],
 })

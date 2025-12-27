@@ -8,6 +8,9 @@ import { Menu } from 'src/domain/menu.entity';
 import { User } from 'src/domain/user.entity';
 import { Repository } from 'typeorm';
 import { validate as isValidUUID } from 'uuid';
+import { MenuRatingDto } from './dto/menu-rating.dto';
+import { Rating } from 'src/domain/rating.entity';
+import { use } from 'passport';
 
 @Injectable()
 export class MenuService {
@@ -16,6 +19,8 @@ export class MenuService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Menu)
     private readonly menuRepository: Repository<Menu>,
+    @InjectRepository(Rating)
+    private readonly ratingRepository: Repository<Rating>,
   ) {}
 
   async getAllMenus(page: number, limit: number) {
@@ -136,5 +141,166 @@ export class MenuService {
     });
 
     return user.likedMenus;
+  }
+
+  async getRatings(id: string, userId: string) {
+    if (!isValidUUID(userId)) {
+      throw new BadRequestException('Invalid user id.');
+    }
+
+    if (!isValidUUID(id)) {
+      throw new BadRequestException('Invalid menu id.');
+    }
+
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: ['ratings'],
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    const menu = await this.menuRepository.findOne({
+      where: { id },
+      relations: ['ratings'],
+    });
+
+    if (!menu) {
+      throw new NotFoundException('Menu not found.');
+    }
+
+    const rating = await this.ratingRepository.findOne({
+      where: { ratedBy: { id: userId }, ratedMenu: { id } },
+    });
+
+    return rating;
+  }
+
+  async getAllRatings(id: string) {
+    if (!isValidUUID(id)) {
+      throw new BadRequestException('Invalid menu id.');
+    }
+
+    const menu = await this.menuRepository.findOne({
+      where: { id },
+      relations: ['ratings'],
+    });
+
+    if (!menu) {
+      throw new NotFoundException('Menu not found.');
+    }
+
+    const ratings = await this.ratingRepository.find({
+      where: { ratedMenu: { id } },
+      relations: ['ratedBy'],
+    });
+
+    return ratings;
+  }
+
+  async updateRating(
+    id: string,
+    ratingId: string,
+    userId: string,
+    ratingDto: MenuRatingDto,
+  ) {
+    if (!isValidUUID(id)) {
+      throw new BadRequestException('Invalid menu id.');
+    }
+
+    if (!isValidUUID(ratingId)) {
+      throw new BadRequestException('Invalid rating id.');
+    }
+
+    if (!isValidUUID(userId)) {
+      throw new BadRequestException('Invalid user id.');
+    }
+
+    const rating = await this.ratingRepository.findOne({
+      where: { id: ratingId, ratedMenu: { id } },
+    });
+
+    if (!rating) {
+      throw new NotFoundException('Rating not found.');
+    }
+
+    if (rating.ratedMenu.id !== id) {
+      throw new BadRequestException('Rating does not belong to menu.');
+    }
+
+    if (rating.ratedBy.id !== userId) {
+      throw new BadRequestException('Rating does not belong to user.');
+    }
+
+    if (rating.rating === Number(ratingDto.rating)) {
+      return; // No changes
+    }
+
+    rating.rating = Number(ratingDto.rating);
+    await this.ratingRepository.save(rating);
+  }
+
+  async rateMenu(id: string, userId: any, ratingDto: MenuRatingDto) {
+    if (!isValidUUID(id)) {
+      throw new BadRequestException('Invalid menu id.');
+    }
+
+    if (!isValidUUID(userId)) {
+      throw new BadRequestException('Invalid user id.');
+    }
+
+    const menu = await this.menuRepository.findOne({ where: { id } });
+    if (!menu) {
+      throw new NotFoundException('Menu not found.');
+    }
+
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: ['ratings'],
+    });
+
+    const existingRating = this.ratingRepository.findOne({
+      where: { ratedBy: { id: userId }, ratedMenu: { id } },
+    });
+
+    if (existingRating) {
+      throw new BadRequestException('User has already rated this menu.');
+    }
+
+    const newRating = new Rating();
+    newRating.rating = Number(ratingDto.rating);
+    newRating.ratedBy = user;
+    newRating.ratedMenu = menu;
+
+    await this.ratingRepository.save(newRating);
+  }
+
+  async deleteRating(id: string, ratingId: string, userId: any) {
+    if (!isValidUUID(id)) {
+      throw new BadRequestException('Invalid menu id.');
+    }
+
+    if (!isValidUUID(ratingId)) {
+      throw new BadRequestException('Invalid rating id.');
+    }
+
+    if (!isValidUUID(userId)) {
+      throw new BadRequestException('Invalid user id.');
+    }
+
+    const rating = await this.ratingRepository.findOne({
+      where: { id: ratingId, ratedMenu: { id } },
+    });
+
+    if (!rating) {
+      throw new NotFoundException('Rating not found.');
+    }
+
+    if (rating.ratedBy.id !== userId) {
+      throw new BadRequestException('Rating does not belong to user.');
+    }
+
+    this.ratingRepository.delete(ratingId);
   }
 }

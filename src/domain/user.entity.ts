@@ -12,6 +12,7 @@ import {
 import { Order } from './order.entity';
 import { Menu } from './menu.entity';
 import { Payment } from './payment.entity';
+import { Rating } from './rating.entity';
 
 @Entity('users') // Table name in the database
 @Unique(['phoneNumber', 'role']) // Composite unique constraint
@@ -58,4 +59,7 @@ export class User {
 
   @OneToMany(() => Payment, (payment) => payment.recipient)
   paymentsReceived: Payment[];
+
+  @OneToMany(() => Rating, (rating) => rating.ratedBy)
+  ratings: Rating[];
 }

@@ -4,10 +4,12 @@ import {
   Column,
   ManyToOne,
   ManyToMany,
+  OneToMany,
 } from 'typeorm';
 import { Restaurant } from './restaurant.entity';
 import { Order } from './order.entity';
 import { User } from './user.entity';
+import { Rating } from './rating.entity';
 
 @Entity()
 export class Menu {
@@ -34,4 +36,7 @@ export class Menu {
   // The reverse side of the many-to-many relationship with User
   @ManyToMany(() => User, (user) => user.likedMenus)
   likedBy: User[];
+
+  @OneToMany(() => Rating, (rating) => rating.ratedMenu)
+  ratings: Rating[];
 }
