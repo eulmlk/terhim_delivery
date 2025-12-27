@@ -8,11 +8,13 @@ import {
   OneToMany,
   ManyToMany,
   JoinTable,
+  OneToOne,
 } from 'typeorm';
 import { Order } from './order.entity';
 import { Menu } from './menu.entity';
 import { Payment } from './payment.entity';
 import { Rating } from './rating.entity';
+import { DriverLocation } from './driver-location.entity';
 
 @Entity('users') // Table name in the database
 @Unique(['phoneNumber', 'role']) // Composite unique constraint
@@ -62,4 +64,7 @@ export class User {
 
   @OneToMany(() => Rating, (rating) => rating.ratedBy)
   ratings: Rating[];
+
+  @OneToOne(() => DriverLocation, (driverLocation) => driverLocation.driver)
+  location: DriverLocation;
 }

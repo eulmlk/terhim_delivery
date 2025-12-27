@@ -10,7 +10,6 @@ import { Repository } from 'typeorm';
 import { validate as isValidUUID } from 'uuid';
 import { MenuRatingDto } from './dto/menu-rating.dto';
 import { Rating } from 'src/domain/rating.entity';
-import { use } from 'passport';
 
 @Injectable()
 export class MenuService {
