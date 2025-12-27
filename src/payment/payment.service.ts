@@ -9,7 +9,6 @@ import { Order } from 'src/domain/order.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from 'src/domain/user.entity';
-import { Menu } from 'src/domain/menu.entity';
 import axios from 'axios';
 import { validate as isValidUUID } from 'uuid';
 import { VerifyPaymentDto } from './dto/verify-payment.dto';
