@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, ManyToOne, Column } from 'typeorm';
 import { Order } from './order.entity';
 import { Menu } from './menu.entity';
-import { Exclude } from 'class-transformer';
+import { Exclude, Expose } from 'class-transformer';
 
 @Entity()
 export class OrderItem {
@@ -17,4 +17,9 @@ export class OrderItem {
 
   @Column()
   quantity: number;
+
+  @Expose()
+  get price(): number {
+    return this.menuItem.price * this.quantity;
+  }
 }

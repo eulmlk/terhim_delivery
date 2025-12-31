@@ -22,6 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { ApiResponse as ResponseWrapper } from 'src/common/response.wrapper';
 import { MenuService } from './menu.service';
+import { MenuRatingDto } from './dto/menu-rating.dto';
 
 @ApiTags('Menus')
 @Controller('menus')
@@ -128,5 +129,91 @@ export class MenuController {
       200,
       favorates,
     );
+  }
+
+  @ApiBearerAuth('token')
+  @Post(':id/rating')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
+  @ApiOperation({
+    summary: 'Rate a menu item',
+    description: 'Allows clients to rate a specific menu item.',
+  })
+  async rateMenu(
+    @Req() request: Request,
+    @Param('id') id: string,
+    @Body() ratingDto: MenuRatingDto,
+  ): Promise<ResponseWrapper<any>> {
+    const userId = request['user']['id'] || '';
+    await this.menuService.rateMenu(id, userId, ratingDto);
+    return new ResponseWrapper('Menu rated successfully', 201);
+  }
+
+  @ApiBearerAuth('token')
+  @Put(':id/rating/:ratingId')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
+  @ApiOperation({
+    summary: 'Update a menu item rating',
+    description: 'Allows clients to update a specific menu item rating.',
+  })
+  async updateRating(
+    @Req() request: Request,
+    @Param('id') id: string,
+    @Param('ratingId') ratingId: string,
+    @Body() ratingDto: MenuRatingDto,
+  ): Promise<ResponseWrapper<any>> {
+    const userId = request['user']['id'] || '';
+    await this.menuService.updateRating(id, ratingId, userId, ratingDto);
+    return new ResponseWrapper('Menu rating updated successfully', 200);
+  }
+
+  @ApiBearerAuth('token')
+  @Delete(':id/rating/:ratingId')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
+  @ApiOperation({
+    summary: 'Delete a menu item rating',
+    description: 'Allows admins to delete a specific menu item rating.',
+  })
+  async deleteRating(
+    @Req() request: Request,
+    @Param('id') id: string,
+    @Param('ratingId') ratingId: string,
+  ): Promise<ResponseWrapper<any>> {
+    const userId = request['user']['id'] || '';
+    await this.menuService.deleteRating(id, ratingId, userId);
+    return new ResponseWrapper('Menu rating deleted successfully', 200);
+  }
+
+  @ApiBearerAuth('token')
+  @Get(':id/ratings')
+  @UseGuards(JwtAuthGuard, new RolesGuard('any'))
+  @Roles('any')
+  @ApiOperation({
+    summary: 'Get a list of all menu ratings',
+    description: 'Allows clients to get a list of all menu ratings.',
+  })
+  async getAllRatings(@Param('id') id: string): Promise<ResponseWrapper<any>> {
+    const ratings = await this.menuService.getAllRatings(id);
+    return new ResponseWrapper('Ratings fetched successfully', 200, ratings);
+  }
+
+  @ApiBearerAuth('token')
+  @Get(':id/rating')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
+  @ApiOperation({
+    summary: 'Get the rating they made for a menu item',
+    description:
+      'Allows clients to get the rating they made for a specific menu item.',
+  })
+  async getRatings(
+    @Req() request: Request,
+    @Param('id') id: string,
+  ): Promise<ResponseWrapper<any>> {
+    const userId = request['user']['id'] || '';
+    const ratings = await this.menuService.getRatings(id, userId);
+    return new ResponseWrapper('Ratings fetched successfully', 200, ratings);
   }
 }

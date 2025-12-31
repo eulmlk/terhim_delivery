@@ -25,10 +25,12 @@ export class CreateOrderDto {
   items: OrderItemDto[];
 
   @ApiProperty({
-    description: 'Status of the order',
-    enum: ['pending', 'accepted', 'rejected', 'completed'],
-    default: 'pending',
+    description: 'Payment method for the order',
+    enum: ['cash', 'chapa'],
   })
-  @IsEnum(['pending', 'accepted', 'rejected', 'completed'])
-  status: string = 'pending';
+  @IsNotEmpty()
+  @IsEnum(['cash', 'chapa'], {
+    message: "paymentMethod must be either 'cash' or 'chapa'",
+  })
+  paymentMethod: string;
 }

@@ -68,7 +68,7 @@ export class UserService {
 
     // Search for the user with the provided phone number
     const user = await this.userRepository.findOne({
-      where: { phoneNumber },
+      where: { phoneNumber, role: 'client' },
     });
 
     // If user is not found, return a JWT token
@@ -82,7 +82,11 @@ export class UserService {
     }
 
     // If user is found, return the user data and two JWT tokens
-    const payload = { id: user.id, phoneNumber: user.phoneNumber };
+    const payload = {
+      id: user.id,
+      phoneNumber: user.phoneNumber,
+      role: user.role,
+    };
     const accessToken = this.jwtService.generateToken(payload, 'access');
     const refreshToken = this.jwtService.generateToken(payload, 'refresh');
     const data = { ...user, accessToken, refreshToken };
@@ -188,7 +192,11 @@ export class UserService {
 
     // Generate a new access token
     const accessToken = this.jwtService.generateToken(
-      { id: userId, phoneNumber: payload.phoneNumber },
+      {
+        id: userId,
+        phoneNumber: payload.phoneNumber,
+        role: payload.role,
+      },
       'access',
     );
 

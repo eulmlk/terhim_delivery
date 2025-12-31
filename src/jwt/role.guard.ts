@@ -32,7 +32,7 @@ export class RolesGuard implements CanActivate {
       return true; // Driver
     }
 
-    if (this.requiredRole === 'client' && user.id && !user.role) {
+    if (this.requiredRole === 'client' && user.id && user.role === 'client') {
       return true; // Regular user
     }
 
