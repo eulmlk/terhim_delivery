@@ -4,29 +4,23 @@ import {
   Column,
   OneToMany,
   ManyToOne,
+  OneToOne,
 } from 'typeorm';
 import { Menu } from './menu.entity';
 import { User } from './user.entity';
+import { Order } from './order.entity';
 
 @Entity()
 export class Payment {
   @PrimaryGeneratedColumn()
   id: string;
 
-  @ManyToOne(() => User, (user) => user.paymentsMade, { onDelete: 'CASCADE' })
-  payer: User;
-
-  @ManyToOne(() => User, (user) => user.paymentsReceived, {
-    onDelete: 'CASCADE',
-  })
-  recipient: User;
+  @OneToOne(() => Order, (order) => order.payment)
+  order: Order;
 
   @Column()
-  amount: number;
+  status: string;
 
   @Column()
   paymentDate: Date;
-
-  @Column()
-  paymentMethod: string;
 }

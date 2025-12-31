@@ -48,8 +48,7 @@ export class PaymentController {
         message: 'Payment initiated successfully',
         statusCode: 200,
         data: {
-          checkout_url:
-            'https://checkout.chapa.co/checkout/payment/6m3JX1r1NLXsymel0edCtYiBTE80iTo69OpbT1nClPDGc',
+          checkout_url: 'some-checkout-url',
         },
       },
     },

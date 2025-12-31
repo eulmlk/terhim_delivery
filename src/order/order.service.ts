@@ -121,8 +121,10 @@ export class OrderService {
 
     const order = await this.orderRepository.findOne({
       where: { id: orderId, user: { id: userId } },
-      relations: ['user', 'items'],
+      relations: ['user', 'items', 'items.menuItem'],
     });
+
+    console.log(order);
 
     if (!order) {
       throw new ForbiddenException('Order not found or you do not have access');
@@ -144,6 +146,8 @@ export class OrderService {
       throw new ForbiddenException('Only pending orders can be updated');
     }
 
+    const menuItems: OrderItem[] = [];
+
     for (const item of updateOrderDto.items) {
       if (!isValidUUID(item.menuItemId)) {
         throw new BadRequestException(
@@ -158,9 +162,22 @@ export class OrderService {
       if (!menuItem) {
         throw new NotFoundException('Menu item not found: ' + item.menuItemId);
       }
+
+      menuItems.push(
+        this.orderItemRepository.create({
+          menuItem,
+          quantity: item.quantity,
+        }),
+      );
+    }
+
+    for (const item of order.items) {
+      await this.orderItemRepository.remove(item);
     }
 
     Object.assign(order, updateOrderDto);
+    order.items = menuItems;
+
     return await this.orderRepository.save(order);
   }
 
@@ -175,25 +192,5 @@ export class OrderService {
 
     order.status = 'canceled';
     return await this.orderRepository.save(order);
-  }
-
-  async getAllPendingOrders(): Promise<Order[]> {
-    return await this.orderRepository.find({
-      where: { status: 'pending' },
-      relations: ['user', 'items'],
-    });
-  }
-
-  async getPendingOrderById(orderId: string): Promise<Order> {
-    await this.validateOrderId(orderId);
-
-    const order = await this.orderRepository.findOne({
-      where: { id: orderId, status: 'pending' },
-      relations: ['user', 'items'],
-    });
-    if (!order) {
-      throw new ForbiddenException('Pending order not found');
-    }
-    return order;
   }
 }

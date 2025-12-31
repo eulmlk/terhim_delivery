@@ -12,7 +12,9 @@ export class UpdateOrderDto {
   items: OrderItemDto[];
 
   @ApiProperty()
-  @IsEnum(['pending', 'accepted', 'rejected', 'completed'])
+  @IsEnum(['cash', 'chapa'], {
+    message: "paymentMethod must be either 'cash' or 'chapa'",
+  })
   @IsOptional()
-  status?: string;
+  paymentMethod: string;
 }

@@ -52,7 +52,7 @@ export class PaymentService {
       throw new NotFoundException('Order not found');
     }
 
-    if (order.status === 'paid') {
+    if (order.status === 'completed') {
       throw new BadRequestException('Order has already been paid for');
     }
 
@@ -60,22 +60,19 @@ export class PaymentService {
       throw new BadRequestException('Order has been cancelled');
     }
 
-    if (order.status === 'payment_pending') {
-      throw new BadRequestException('Payment is already pending');
-    }
-
-    let amount = 0;
-
-    // Calculate total amount
-    order.items.forEach((item) => {
-      amount += item.quantity * item.menuItem.price;
+    const existingPayment = await this.paymentRepository.findOne({
+      where: { order },
     });
+
+    if (existingPayment) {
+      throw new BadRequestException('Payment has already been initiated');
+    }
 
     const txRef = `order-${order.id}-${Date.now()}`; // Generate transaction reference
 
     // Prepare request payload
     const payload = {
-      amount: amount,
+      amount: order.totalAmount,
       currency: 'ETB',
       first_name: user.firstName,
       last_name: user.lastName,
@@ -106,10 +103,8 @@ export class PaymentService {
 
       if (response.data.status === 'success') {
         const payment = this.paymentRepository.create({
-          payer: user,
-          amount: amount,
-          paymentDate: new Date(),
-          paymentMethod: 'chapa',
+          order: order,
+          status: 'pending',
         });
 
         await this.paymentRepository.save(payment);
@@ -129,6 +124,26 @@ export class PaymentService {
 
   async verifyPayment(verifyPaymentDto: VerifyPaymentDto) {
     try {
+      const order = await this.orderRepository.findOne({
+        where: { id: verifyPaymentDto.orderId },
+      });
+
+      if (!order) {
+        throw new NotFoundException('Order not found');
+      }
+
+      const payment = await this.paymentRepository.findOne({
+        where: { order },
+      });
+
+      if (!payment) {
+        throw new NotFoundException('Payment not found');
+      }
+
+      if (payment.status === 'completed') {
+        return 'Payment has been completed';
+      }
+
       // Make API request to verify payment
       const response = await axios.get(
         `${process.env.CHAPA_VERIFY_URL}/${verifyPaymentDto.txRef}`,
@@ -138,9 +153,11 @@ export class PaymentService {
           },
         },
       );
-
       const result = response.data;
       if (result.status === 'success') {
+        payment.status = 'completed'; // Update payment status
+        await this.paymentRepository.save(payment); // Save the updated payment
+
         return result.data; // Return transaction details
       } else {
         throw new BadRequestException('Payment verification failed');

@@ -16,4 +16,12 @@ export class VerifyPaymentDto {
   @IsString()
   @IsNotEmpty()
   txRef: string; // Transaction reference
+
+  @ApiProperty({
+    title: 'Order ID',
+    description: 'Unique order ID',
+  })
+  @IsString()
+  @IsNotEmpty()
+  orderId: string; // Order ID
 }

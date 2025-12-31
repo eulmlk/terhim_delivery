@@ -5,10 +5,12 @@ import {
   ManyToOne,
   JoinTable,
   OneToMany,
+  OneToOne,
 } from 'typeorm';
 import { User } from './user.entity';
-import { Menu } from './menu.entity'; // Import the Menu entity
 import { OrderItem } from './order-item.entity';
+import { Payment } from './payment.entity';
+import { Expose } from 'class-transformer';
 
 @Entity('orders')
 export class Order {
@@ -24,11 +26,24 @@ export class Order {
   @Column()
   address: string;
 
+  @Column()
+  paymentMethod: string;
+
+  @OneToOne(() => Payment, (payment) => payment.order, { onDelete: 'CASCADE' })
+  payment: Payment;
+
   @ManyToOne(() => User, (user) => user.orders, { onDelete: 'CASCADE' })
   user: User;
 
-  // Many-to-many relationship with Menu (Join table created automatically)
+  @ManyToOne(() => User, (user) => user.ordersAsDriver, { onDelete: 'CASCADE' })
+  driver: User;
+
   @OneToMany(() => OrderItem, (orderItem) => orderItem.order, { cascade: true })
   @JoinTable() // This creates a join table to store the relationship between orders and menus
   items: OrderItem[];
+
+  @Expose()
+  get totalAmount(): number {
+    return this.items?.reduce((sum, item) => sum + item.price, 0) || 0;
+  }
 }

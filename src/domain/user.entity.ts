@@ -52,15 +52,12 @@ export class User {
   @OneToMany(() => Order, (order) => order.user)
   orders: Order[];
 
+  @OneToMany(() => Order, (order) => order.driver)
+  ordersAsDriver: Order[];
+
   @ManyToMany(() => Menu, (menu) => menu.likedBy)
   @JoinTable() // This creates a join table to store the relationship between orders and menus
   likedMenus: Menu[];
-
-  @OneToMany(() => Payment, (payment) => payment.payer)
-  paymentsMade: Payment[];
-
-  @OneToMany(() => Payment, (payment) => payment.recipient)
-  paymentsReceived: Payment[];
 
   @OneToMany(() => Rating, (rating) => rating.ratedBy)
   ratings: Rating[];

@@ -8,6 +8,7 @@ import {
   ForbiddenException,
   Post,
   Req,
+  HttpCode,
 } from '@nestjs/common';
 import { DriverService } from './driver.service';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
@@ -15,11 +16,24 @@ import { RolesGuard } from 'src/jwt/role.guard';
 import { Roles } from 'src/jwt/role.decorator';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { UpdateLocationDto } from './dto/update-location.dto';
+import { DriverLoginDto } from './dto/driver-login.dto';
+import { appendFile } from 'fs/promises';
+import { ApiResponse } from 'src/common/response.wrapper';
+import { UpdateStatusDto } from './dto/update-status.dto';
 
 @Controller('drivers')
-@UseGuards(JwtAuthGuard, new RolesGuard('driver'))
 export class DriverController {
   constructor(private readonly driverService: DriverService) {}
+
+  @Post('login')
+  @HttpCode(200)
+  async login(@Body() loginDto: DriverLoginDto) {
+    return new ApiResponse(
+      'Login successful',
+      200,
+      await this.driverService.login(loginDto),
+    );
+  }
 
   // View pending orders
   @ApiBearerAuth('token')
@@ -27,7 +41,11 @@ export class DriverController {
   @UseGuards(JwtAuthGuard, new RolesGuard('driver'))
   @Roles('driver')
   async viewPendingOrders() {
-    return this.driverService.getPendingOrders();
+    return new ApiResponse(
+      'Successfully fetched pending orders',
+      200,
+      await this.driverService.getPendingOrders(),
+    );
   }
 
   // View picked-up (accepted) orders
@@ -37,7 +55,11 @@ export class DriverController {
   @Roles('driver')
   async viewPickedUpOrders(@Req() req: Request) {
     const driverId = req['user']['id'] || '';
-    return this.driverService.getPickedUpOrders(driverId);
+    return new ApiResponse(
+      'Successfully fetched picked-up orders',
+      200,
+      await this.driverService.getPickedUpOrders(driverId),
+    );
   }
 
   // Accept or reject an order
@@ -46,14 +68,20 @@ export class DriverController {
   @UseGuards(JwtAuthGuard, new RolesGuard('driver'))
   @Roles('driver')
   async updateOrderStatus(
+    @Req() req: Request,
     @Param('id') orderId: string,
-    @Body('status') status: 'accepted' | 'rejected',
-    @Body('driverId') driverId: string,
+    @Body() updateStatusDto: UpdateStatusDto,
   ) {
-    if (!['accepted', 'rejected'].includes(status)) {
-      throw new ForbiddenException('Invalid status');
-    }
-    return this.driverService.updateOrderStatus(orderId, status, driverId);
+    const driverId = req['user']['id'] || '';
+    return new ApiResponse(
+      'Successfully updated order status',
+      200,
+      await this.driverService.updateOrderStatus(
+        orderId,
+        updateStatusDto.status,
+        driverId,
+      ),
+    );
   }
 
   // Mark an order as completed
@@ -62,21 +90,14 @@ export class DriverController {
   @UseGuards(JwtAuthGuard, new RolesGuard('driver'))
   @Roles('driver')
   async markOrderAsCompleted(
-    @Param('id') orderId: string,
-    @Body('driverId') driverId: string,
-  ) {
-    return this.driverService.markOrderAsCompleted(orderId, driverId);
-  }
-
-  @ApiBearerAuth('token')
-  @Post('location')
-  @UseGuards(JwtAuthGuard, new RolesGuard('driver'))
-  @Roles('driver')
-  async updateLocation(
     @Req() req: Request,
-    @Body() updateLocationDto: UpdateLocationDto,
+    @Param('id') orderId: string,
   ) {
     const driverId = req['user']['id'] || '';
-    return this.driverService.updateLocation(updateLocationDto, driverId);
+    return new ApiResponse(
+      'Successfully marked order as completed',
+      200,
+      await this.driverService.markOrderAsCompleted(orderId, driverId),
+    );
   }
 }

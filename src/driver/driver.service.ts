@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Order } from 'src/domain/order.entity';
@@ -11,6 +12,11 @@ import { UpdateLocationDto } from './dto/update-location.dto';
 import { DriverLocation } from 'src/domain/driver-location.entity';
 import { validate as isValidUUID } from 'uuid';
 import { User } from 'src/domain/user.entity';
+import { DriverLoginDto } from './dto/driver-login.dto';
+import { RedisService } from 'src/redis/redis.service';
+import * as bcrypt from 'bcrypt';
+import { JwtService } from 'src/jwt/jwt.service';
+import { Payment } from 'src/domain/payment.entity';
 
 @Injectable()
 export class DriverService {
@@ -21,11 +27,16 @@ export class DriverService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(DriverLocation)
     private readonly driverLocationRepository: Repository<DriverLocation>,
+    @InjectRepository(Payment)
+    private readonly paymentRepository: Repository<Payment>,
+    private readonly redisService: RedisService,
+    private readonly jwtService: JwtService,
   ) {}
 
   async getUserById(userId: string) {
+    console.log('userId', userId);
     if (!isValidUUID(userId)) {
-      throw new BadRequestException('Invalid driver id.');
+      throw new BadRequestException('Invalid user id.');
     }
 
     return await this.userRepository.findOne({
@@ -33,11 +44,58 @@ export class DriverService {
     });
   }
 
+  async login(loginDto: DriverLoginDto) {
+    // Get the hashed OTP from Redis
+    const hashedOtp = await this.redisService.get(loginDto.phoneNumber);
+
+    // If OTP is not found, throw an error
+    if (!hashedOtp) {
+      throw new UnauthorizedException('Invalid or expired OTP.');
+    }
+
+    // Compare the provided OTP with the hashed OTP
+    const isOtpValid = await bcrypt.compare(loginDto.otp, hashedOtp);
+    if (!isOtpValid) {
+      throw new UnauthorizedException('Invalid or expired OTP.');
+    }
+
+    // Remove the OTP from Redis
+    await this.redisService.delete(loginDto.phoneNumber);
+
+    // Search for the user with the provided phone number
+    const user = await this.userRepository.findOne({
+      where: { phoneNumber: loginDto.phoneNumber, role: 'driver' },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    // If user is found, return the user data and two JWT tokens
+    const payload = {
+      id: user.id,
+      phoneNumber: user.phoneNumber,
+      role: user.role,
+    };
+    const accessToken = this.jwtService.generateToken(payload, 'access');
+    const refreshToken = this.jwtService.generateToken(payload, 'refresh');
+    const data = { ...user, accessToken, refreshToken };
+
+    // Add the refresh token to Redis
+    await this.redisService.set(
+      `refreshToken:${user.id}`,
+      refreshToken,
+      7 * 24 * 60 * 60,
+    ); // 7 days
+
+    return data;
+  }
+
   // Get all pending orders
   async getPendingOrders() {
     return this.orderRepository.find({
       where: { status: 'pending' },
-      relations: ['user', 'menuItems'],
+      relations: ['user', 'items'],
     });
   }
 
@@ -45,7 +103,7 @@ export class DriverService {
   async getPickedUpOrders(driverId: string) {
     return this.orderRepository.find({
       where: { status: 'accepted', user: { id: driverId } },
-      relations: ['user', 'menuItems'],
+      relations: ['user', 'items'],
     });
   }
 
@@ -56,12 +114,26 @@ export class DriverService {
       relations: ['user'],
     });
 
-    if (!order) throw new NotFoundException('Order not found');
-    if (order.status !== 'pending')
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    if (order.status !== 'pending') {
       throw new ForbiddenException('Order is no longer pending');
+    }
 
     order.status = status;
-    order.user = { id: driverId } as any; // Assign driver to the order
+
+    const driver = await this.userRepository.findOne({
+      where: { id: driverId },
+    });
+
+    if (!driver || driver.role !== 'driver') {
+      throw new NotFoundException('Driver not found');
+    }
+
+    order.user = driver; // Assign the driver to the order
+
     return this.orderRepository.save(order);
   }
 
@@ -71,10 +143,36 @@ export class DriverService {
       where: { id: orderId, status: 'accepted', user: { id: driverId } },
     });
 
-    if (!order)
+    if (!order) {
       throw new NotFoundException(
         'Order not found or not accepted by this driver',
       );
+    }
+
+    if (order.paymentMethod === 'chapa') {
+      const payment = await this.paymentRepository.findOne({
+        where: { order },
+      });
+
+      if (!payment) {
+        throw new BadRequestException(
+          'Cannot complete order without payment for this order.',
+        );
+      }
+
+      if (payment.status !== 'completed') {
+        throw new BadRequestException(
+          'Payment for this order has not been completed.',
+        );
+      }
+    } else {
+      const payment = this.paymentRepository.create({
+        order,
+        status: 'completed',
+      });
+
+      await this.paymentRepository.save(payment);
+    }
 
     order.status = 'completed';
     return this.orderRepository.save(order);
