@@ -99,7 +99,7 @@ export class AdminService {
   ): Promise<{ accessToken: string; refreshToken: string }> {
     const admin = await this.adminRepository.findOneBy({ username });
 
-    if (!admin || !bcrypt.compare(password, admin.password)) {
+    if (!admin || !(await bcrypt.compare(password, admin.password))) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -110,5 +110,32 @@ export class AdminService {
     const accessToken = this.jwtService.generateToken(payload, 'access');
 
     return { accessToken, refreshToken };
+  }
+
+  async refreshToken(refreshToken: string): Promise<{
+    accessToken: string;
+  }> {
+    const payload = await this.jwtService.validateToken(
+      refreshToken,
+      'refresh',
+    );
+
+    if (!payload) {
+      throw new UnauthorizedException('Invalid token');
+    }
+
+    if (!payload.username || !payload.sub) {
+      throw new UnauthorizedException('Invalid token');
+    }
+
+    const accessToken = this.jwtService.generateToken(
+      {
+        username: payload.username,
+        sub: payload.sub,
+      },
+      'access',
+    );
+
+    return { accessToken };
   }
 }

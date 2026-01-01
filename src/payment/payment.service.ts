@@ -11,8 +11,8 @@ import { Repository } from 'typeorm';
 import { User } from 'src/domain/user.entity';
 import axios from 'axios';
 import { validate as isValidUUID } from 'uuid';
-import { VerifyPaymentDto } from './dto/verify-payment.dto';
 import { Payment } from 'src/domain/payment.entity';
+import { Activity } from 'src/domain/activity.entity';
 
 @Injectable()
 export class PaymentService {
@@ -23,6 +23,8 @@ export class PaymentService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Payment)
     private readonly paymentRepository: Repository<Payment>,
+    @InjectRepository(Activity)
+    private readonly activityRepository: Repository<Activity>,
   ) {}
 
   async makePayment(userId: any, makePaymentDto: MakePaymentDto) {
@@ -105,6 +107,7 @@ export class PaymentService {
         const payment = this.paymentRepository.create({
           order: order,
           status: 'pending',
+          paymentDate: new Date(),
         });
 
         await this.paymentRepository.save(payment);
@@ -117,36 +120,45 @@ export class PaymentService {
 
       throw new InternalServerErrorException('Payment failed');
     } catch (error) {
+      console.error(error);
+      console.error(error.response);
       console.error(error.response.data);
       throw new InternalServerErrorException('Payment failed');
     }
   }
 
-  async verifyPayment(verifyPaymentDto: VerifyPaymentDto) {
+  async verifyPayment(txRef: string, orderId: string) {
+    console.log(txRef, orderId);
+
+    if (!isValidUUID(orderId)) {
+      throw new BadRequestException('Invalid order ID');
+    }
+
+    const order = await this.orderRepository.findOne({
+      where: { id: orderId },
+      relations: ['user'],
+    });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    const payment = await this.paymentRepository.findOne({
+      where: { order: { id: orderId } },
+    });
+
+    if (!payment) {
+      throw new NotFoundException('Payment not found');
+    }
+
+    if (payment.status === 'completed') {
+      return 'Payment has been completed';
+    }
+
     try {
-      const order = await this.orderRepository.findOne({
-        where: { id: verifyPaymentDto.orderId },
-      });
-
-      if (!order) {
-        throw new NotFoundException('Order not found');
-      }
-
-      const payment = await this.paymentRepository.findOne({
-        where: { order },
-      });
-
-      if (!payment) {
-        throw new NotFoundException('Payment not found');
-      }
-
-      if (payment.status === 'completed') {
-        return 'Payment has been completed';
-      }
-
       // Make API request to verify payment
       const response = await axios.get(
-        `${process.env.CHAPA_VERIFY_URL}/${verifyPaymentDto.txRef}`,
+        `${process.env.CHAPA_VERIFY_URL}/${txRef}`,
         {
           headers: {
             Authorization: `Bearer ${process.env.CHAPA_SECRET_KEY}`,
@@ -158,11 +170,26 @@ export class PaymentService {
         payment.status = 'completed'; // Update payment status
         await this.paymentRepository.save(payment); // Save the updated payment
 
+        order.status = 'completed'; // Update order status
+        await this.orderRepository.save(order); // Save the updated order
+
+        const activity = this.activityRepository.create({
+          user: order.user,
+          action: `Paid for order ${order.id}`,
+          performedAt: new Date(),
+        });
+
+        await this.activityRepository.save(activity);
+
         return result.data; // Return transaction details
       } else {
         throw new BadRequestException('Payment verification failed');
       }
     } catch (error) {
+      console.error(error);
+      console.error(error.response);
+      console.error(error.response.data);
+
       throw new BadRequestException(error.response.data.message);
     }
   }

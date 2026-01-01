@@ -24,7 +24,7 @@ export class RegisterUserDto {
   @IsEnum(['m', 'f'], { message: 'Gender must be either m or f' })
   gender: string;
 
-  @ApiProperty()
+  @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
   @Matches(/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/, {

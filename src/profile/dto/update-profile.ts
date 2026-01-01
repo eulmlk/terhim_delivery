@@ -8,36 +8,31 @@ import {
 } from 'class-validator';
 
 export class UpdateProfileDto {
-  @ApiProperty()
+  @ApiProperty({ required: false })
   @IsString()
-  @IsNotEmpty()
   @IsOptional()
   firstName?: string;
 
-  @ApiProperty()
+  @ApiProperty({ required: false })
   @IsString()
-  @IsNotEmpty()
   @IsOptional()
   lastName?: string;
 
-  @ApiProperty()
-  @IsNotEmpty()
+  @ApiProperty({ required: false })
   @IsOptional()
   @IsEnum(['m', 'f'], { message: 'Gender must be either m or f' })
   gender?: string;
 
-  @ApiProperty()
+  @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @Matches(/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/, {
     message: 'Invalid email address format',
   })
   email?: string;
 
-  @ApiProperty()
+  @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  @IsNotEmpty()
   profilePicture?: string;
 }
