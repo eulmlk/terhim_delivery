@@ -23,6 +23,7 @@ import {
 import { ApiResponse as ResponseWrapper } from 'src/common/response.wrapper';
 import { MenuService } from './menu.service';
 import { MenuRatingDto } from './dto/menu-rating.dto';
+import { MenuSearchDto } from './dto/menu-search.dto';
 
 @ApiTags('Menus')
 @Controller('menus')
@@ -31,8 +32,8 @@ export class MenuController {
 
   @ApiBearerAuth('token')
   @Get()
-  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
-  @Roles('client')
+  @UseGuards(JwtAuthGuard, new RolesGuard('any'))
+  @Roles('any')
   @ApiOperation({
     summary: 'Get a list of all menus in all restautants.',
     description:
@@ -41,15 +42,20 @@ export class MenuController {
   async getAllMenus(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
+    @Body() menuSearchDto: MenuSearchDto,
   ): Promise<ResponseWrapper<any>> {
-    const menus = await this.menuService.getAllMenus(page, limit);
+    const menus = await this.menuService.getAllMenus(
+      menuSearchDto,
+      page,
+      limit,
+    );
     return new ResponseWrapper('Menus fetched successfully', 200, menus);
   }
 
   @ApiBearerAuth('token')
   @Get(':id')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
-  @Roles('client')
+  @UseGuards(JwtAuthGuard, new RolesGuard('any'))
+  @Roles('any')
   @ApiOperation({
     summary: 'Get menu by ID',
     description:

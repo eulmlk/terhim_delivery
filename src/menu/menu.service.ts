@@ -6,10 +6,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Menu } from 'src/domain/menu.entity';
 import { User } from 'src/domain/user.entity';
-import { Repository } from 'typeorm';
+import { Like, Repository } from 'typeorm';
 import { validate as isValidUUID } from 'uuid';
 import { MenuRatingDto } from './dto/menu-rating.dto';
 import { Rating } from 'src/domain/rating.entity';
+import { MenuSearchDto } from './dto/menu-search.dto';
 
 @Injectable()
 export class MenuService {
@@ -22,7 +23,8 @@ export class MenuService {
     private readonly ratingRepository: Repository<Rating>,
   ) {}
 
-  async getAllMenus(page: number, limit: number) {
+  async getAllMenus(menuSearchDto: MenuSearchDto, page: number, limit: number) {
+    // Validate page and limit
     if (Number.isNaN(page)) {
       throw new BadRequestException('Page query parameter is required.');
     }
@@ -43,9 +45,19 @@ export class MenuService {
       );
     }
 
-    console.log('getAllMenus', page, limit);
-    const menuCount = await this.menuRepository.count();
+    // Build the query dynamically
+    const queryConditions: any = {};
+
+    if (menuSearchDto.name && menuSearchDto.name.trim() !== '') {
+      queryConditions.name = Like(`%${menuSearchDto.name}%`);
+    }
+
+    const menuCount = await this.menuRepository.count({
+      where: queryConditions,
+    });
+
     const menus = await this.menuRepository.find({
+      where: queryConditions,
       relations: ['restaurant'],
       take: limit,
       skip: (page - 1) * limit,
