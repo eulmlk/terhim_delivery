@@ -34,6 +34,7 @@ export class CloudService {
 
       return result;
     } catch (error) {
+      console.log(error.response);
       throw new InternalServerErrorException(
         `Failed to upload media: ${error.message}`,
       );

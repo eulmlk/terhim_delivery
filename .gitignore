@@ -60,3 +60,6 @@ swagger.json
 
 # Ignore socket client files
 *.socket.mjs
+
+# Ignore .clinic directory
+.clinic/
