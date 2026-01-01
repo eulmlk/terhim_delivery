@@ -11,6 +11,7 @@ import { User } from './user.entity';
 import { OrderItem } from './order-item.entity';
 import { Payment } from './payment.entity';
 import { Expose } from 'class-transformer';
+import { Activity } from './activity.entity';
 
 @Entity('orders')
 export class Order {
@@ -29,7 +30,7 @@ export class Order {
   @Column()
   paymentMethod: string;
 
-  @OneToOne(() => Payment, (payment) => payment.order, { onDelete: 'CASCADE' })
+  @OneToOne(() => Payment, (payment) => payment.order) // Sets up the inverse of the one-to-one relationship with Payment.
   payment: Payment;
 
   @ManyToOne(() => User, (user) => user.orders, { onDelete: 'CASCADE' })
@@ -41,6 +42,9 @@ export class Order {
   @OneToMany(() => OrderItem, (orderItem) => orderItem.order, { cascade: true })
   @JoinTable() // This creates a join table to store the relationship between orders and menus
   items: OrderItem[];
+
+  @OneToMany(() => Activity, (activity) => activity.order)
+  activities: Activity[];
 
   @Expose()
   get totalAmount(): number {

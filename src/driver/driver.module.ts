@@ -10,10 +10,11 @@ import { DriverLocation } from 'src/domain/driver-location.entity';
 import { DriverGateway } from './driver.gateway';
 import { RedisModule } from 'src/redis/redis.module';
 import { Payment } from 'src/domain/payment.entity';
+import { Activity } from 'src/domain/activity.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Order, User, DriverLocation, Payment]),
+    TypeOrmModule.forFeature([Order, User, DriverLocation, Payment, Activity]),
     JwtModule,
     RedisModule,
   ],

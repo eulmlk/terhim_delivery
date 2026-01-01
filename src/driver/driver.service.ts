@@ -17,6 +17,7 @@ import { RedisService } from 'src/redis/redis.service';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from 'src/jwt/jwt.service';
 import { Payment } from 'src/domain/payment.entity';
+import { Activity } from 'src/domain/activity.entity';
 
 @Injectable()
 export class DriverService {
@@ -29,6 +30,8 @@ export class DriverService {
     private readonly driverLocationRepository: Repository<DriverLocation>,
     @InjectRepository(Payment)
     private readonly paymentRepository: Repository<Payment>,
+    @InjectRepository(Activity)
+    private readonly activityRepository: Repository<Activity>,
     private readonly redisService: RedisService,
     private readonly jwtService: JwtService,
   ) {}
@@ -102,8 +105,8 @@ export class DriverService {
   // Get picked-up (accepted) orders for a specific driver
   async getPickedUpOrders(driverId: string) {
     return this.orderRepository.find({
-      where: { status: 'accepted', user: { id: driverId } },
-      relations: ['user', 'items'],
+      where: { status: 'accepted', driver: { id: driverId } },
+      relations: ['driver', 'items'],
     });
   }
 
@@ -111,7 +114,7 @@ export class DriverService {
   async updateOrderStatus(orderId: string, status: string, driverId: string) {
     const order = await this.orderRepository.findOne({
       where: { id: orderId },
-      relations: ['user'],
+      relations: ['driver'],
     });
 
     if (!order) {
@@ -132,18 +135,41 @@ export class DriverService {
       throw new NotFoundException('Driver not found');
     }
 
-    order.user = driver; // Assign the driver to the order
+    order.driver = driver; // Assign the driver to the order
+
+    const activity = this.activityRepository.create({
+      user: driver,
+      action:
+        order.status === 'accepted'
+          ? `Accepted order ${order.id}`
+          : `Rejected order ${order.id}`,
+      performedAt: new Date(),
+    });
+
+    await this.activityRepository.save(activity);
 
     return this.orderRepository.save(order);
   }
 
   // Mark an order as completed
   async markOrderAsCompleted(orderId: string, driverId: string) {
-    const order = await this.orderRepository.findOne({
-      where: { id: orderId, status: 'accepted', user: { id: driverId } },
+    const driver = await this.userRepository.findOne({
+      where: { id: driverId },
+      relations: ['ordersAsDriver'],
     });
 
-    if (!order) {
+    console.log(driver);
+
+    if (!driver || driver.role !== 'driver') {
+      throw new NotFoundException('Driver not found');
+    }
+
+    const order = await this.orderRepository.findOne({
+      where: { id: orderId, status: 'accepted' },
+      relations: ['driver'],
+    });
+
+    if (!order || order.driver.id !== driverId) {
       throw new NotFoundException(
         'Order not found or not accepted by this driver',
       );
@@ -169,12 +195,24 @@ export class DriverService {
       const payment = this.paymentRepository.create({
         order,
         status: 'completed',
+        paymentDate: new Date(),
       });
+
+      console.log(payment);
+      console.log(order);
 
       await this.paymentRepository.save(payment);
     }
 
     order.status = 'completed';
+
+    const activity = this.activityRepository.create({
+      user: driver,
+      action: `Completed order ${order.id}`,
+      performedAt: new Date(),
+    });
+
+    await this.activityRepository.save(activity);
     return this.orderRepository.save(order);
   }
 

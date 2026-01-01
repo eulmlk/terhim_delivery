@@ -2,25 +2,24 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  OneToMany,
-  ManyToOne,
   OneToOne,
+  JoinTable,
+  JoinColumn,
 } from 'typeorm';
-import { Menu } from './menu.entity';
-import { User } from './user.entity';
 import { Order } from './order.entity';
 
 @Entity()
 export class Payment {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @OneToOne(() => Order, (order) => order.payment)
+  @JoinColumn()
   order: Order;
 
   @Column()
   status: string;
 
-  @Column()
+  @Column({ type: 'timestamp' })
   paymentDate: Date;
 }

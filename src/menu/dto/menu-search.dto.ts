@@ -10,15 +10,15 @@ import {
 } from 'class-validator';
 
 export class MenuSearchDto {
-  @ApiProperty({ title: 'Name of the menu item' })
+  @ApiProperty({ title: 'Name of the menu item', required: false })
   @IsString()
   @IsNotEmpty()
   @IsOptional()
-  name: string;
+  name?: string;
 
-  @ApiProperty({ title: 'Category of the menu item' })
+  @ApiProperty({ title: 'Category of the menu item', required: false })
   @IsString()
   @IsNotEmpty()
   @IsOptional()
-  category: string;
+  category?: string;
 }

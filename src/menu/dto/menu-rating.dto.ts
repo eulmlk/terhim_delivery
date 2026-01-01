@@ -18,8 +18,9 @@ export class MenuRatingDto {
   @Type(() => Number)
   rating: number;
 
-  @ApiProperty({ title: 'Optional comment on the menu item' })
+  @ApiProperty({ title: 'Optional comment on the menu item', required: false })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   comment?: string;
 }

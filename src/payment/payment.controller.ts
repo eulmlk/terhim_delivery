@@ -9,6 +9,7 @@ import {
   Req,
   UseGuards,
   HttpCode,
+  Query,
 } from '@nestjs/common';
 import { Request } from 'express';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
@@ -24,7 +25,6 @@ import { ApiResponse as ResponseWrapper } from 'src/common/response.wrapper';
 import { PaymentService } from './payment.service';
 import { MakePaymentDto } from './dto/make-payment.dto';
 import Api from 'twilio/lib/rest/Api';
-import { VerifyPaymentDto } from './dto/verify-payment.dto';
 
 @ApiTags('Payments')
 @Controller('payment')
@@ -121,12 +121,13 @@ export class PaymentController {
     },
   })
   async verifyPayment(
-    @Body() verifyPaymentDto: VerifyPaymentDto,
+    @Query('txRef') txRef: string,
+    @Query('orderId') orderId: string,
   ): Promise<ResponseWrapper<any>> {
     return new ResponseWrapper(
       'Payment verified successfully',
       200,
-      await this.paymentService.verifyPayment(verifyPaymentDto),
+      await this.paymentService.verifyPayment(txRef, orderId),
     );
   }
 }

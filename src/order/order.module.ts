@@ -8,10 +8,11 @@ import { JwtAuthGuard } from 'src/jwt/jwt.guard';
 import { JwtModule } from 'src/jwt/jwt.module';
 import { Menu } from 'src/domain/menu.entity';
 import { OrderItem } from 'src/domain/order-item.entity';
+import { Activity } from 'src/domain/activity.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Order, User, Menu, OrderItem]),
+    TypeOrmModule.forFeature([Order, User, Menu, OrderItem, Activity]),
     JwtModule,
   ],
   providers: [OrderService, JwtAuthGuard],

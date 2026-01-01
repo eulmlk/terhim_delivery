@@ -13,6 +13,7 @@ import { User } from 'src/domain/user.entity';
 import { validate as isValidUUID } from 'uuid';
 import { Menu } from 'src/domain/menu.entity';
 import { OrderItem } from 'src/domain/order-item.entity';
+import { Activity } from 'src/domain/activity.entity';
 
 @Injectable()
 export class OrderService {
@@ -25,6 +26,8 @@ export class OrderService {
     private readonly menuRepository: Repository<Menu>,
     @InjectRepository(OrderItem)
     private readonly orderItemRepository: Repository<OrderItem>,
+    @InjectRepository(Activity)
+    private readonly activityRepository: Repository<Activity>,
   ) {}
 
   private async validateUserId(userId: string): Promise<void> {
@@ -92,6 +95,14 @@ export class OrderService {
     const order = this.orderRepository.create(orderData);
     order.user = user;
     order.items = menuItems;
+
+    const activity = this.activityRepository.create({
+      user,
+      action: `Ordered ${menuItems.length} items`,
+      performedAt: new Date(),
+    });
+
+    await this.activityRepository.save(activity);
 
     return await this.orderRepository.save(order);
   }
@@ -178,6 +189,14 @@ export class OrderService {
     Object.assign(order, updateOrderDto);
     order.items = menuItems;
 
+    const activity = this.activityRepository.create({
+      user: order.user,
+      action: `Updated order ${order.id}`,
+      performedAt: new Date(),
+    });
+
+    await this.activityRepository.save(activity);
+
     return await this.orderRepository.save(order);
   }
 
@@ -191,6 +210,13 @@ export class OrderService {
     }
 
     order.status = 'canceled';
+    const activity = this.activityRepository.create({
+      user: order.user,
+      action: `Canceled order ${order.id}`,
+      performedAt: new Date(),
+    });
+
+    await this.activityRepository.save(activity);
     return await this.orderRepository.save(order);
   }
 }
