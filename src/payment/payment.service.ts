@@ -85,7 +85,6 @@ export class PaymentService {
       phone_number: user.phoneNumber,
       tx_ref: txRef,
       callback_url: callbackUrl,
-      return_url: makePaymentDto.returnUrl,
       meta: {
         hide_receipt: 'true',
       },

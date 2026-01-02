@@ -13,13 +13,4 @@ export class MakePaymentDto {
   @IsString()
   @IsNotEmpty()
   orderId: string; // UUID of the order
-
-  @ApiProperty({
-    title: 'Return URL',
-    description: 'URL to redirect to after payment',
-  })
-  @IsUrl()
-  @IsNotEmpty()
-  @IsOptional()
-  returnUrl: string; // URL to redirect to after payment
 }
