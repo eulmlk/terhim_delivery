@@ -15,6 +15,7 @@ import { Menu } from './menu.entity';
 import { Rating } from './rating.entity';
 import { DriverLocation } from './driver-location.entity';
 import { Activity } from './activity.entity';
+import { UserRating } from './user-rating.entity';
 
 @Entity('users') // Table name in the database
 @Unique(['phoneNumber', 'role']) // Composite unique constraint
@@ -67,4 +68,10 @@ export class User {
 
   @OneToMany(() => Activity, (activity) => activity.user)
   activities: Activity[];
+
+  @OneToMany(() => UserRating, (userRating) => userRating.rater)
+  ratingsMade: UserRating[];
+
+  @OneToMany(() => UserRating, (userRating) => userRating.ratee)
+  ratingsReceived: UserRating[];
 }
