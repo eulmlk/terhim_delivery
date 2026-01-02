@@ -71,6 +71,10 @@ export class PaymentService {
     }
 
     const txRef = `order-${order.id}-${Date.now()}`; // Generate transaction reference
+    const callbackUrl =
+      process.env.API_BASE + '/payment/callback' + '?txRef=' + txRef; // Callback URL
+
+    console.log(callbackUrl);
 
     // Prepare request payload
     const payload = {
@@ -80,7 +84,7 @@ export class PaymentService {
       last_name: user.lastName,
       phone_number: user.phoneNumber,
       tx_ref: txRef,
-      callback_url: makePaymentDto.callbackUrl,
+      callback_url: callbackUrl,
       return_url: makePaymentDto.returnUrl,
       meta: {
         hide_receipt: 'true',
@@ -127,7 +131,8 @@ export class PaymentService {
     }
   }
 
-  async verifyPayment(txRef: string, orderId: string) {
+  async verifyPayment(txRef: string) {
+    const orderId = txRef.split('-').slice(1, -1).join('-');
     console.log(txRef, orderId);
 
     if (!isValidUUID(orderId)) {
@@ -169,9 +174,6 @@ export class PaymentService {
       if (result.status === 'success') {
         payment.status = 'completed'; // Update payment status
         await this.paymentRepository.save(payment); // Save the updated payment
-
-        order.status = 'completed'; // Update order status
-        await this.orderRepository.save(order); // Save the updated order
 
         const activity = this.activityRepository.create({
           user: order.user,

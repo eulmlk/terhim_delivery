@@ -21,6 +21,7 @@ import { PaymentModule } from './payment/payment.module';
 import { CloudModule } from './cloud/cloud.module';
 import { ProfileModule } from './profile/profile.module';
 import { ReportsModule } from './reports/reports.module';
+import { RatingsModule } from './ratings/ratings.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { ReportsModule } from './reports/reports.module';
     CloudModule,
     ProfileModule,
     ReportsModule,
+    RatingsModule,
   ],
   providers: [JwtService, OtpService, InitService],
 })
