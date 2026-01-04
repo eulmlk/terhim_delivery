@@ -106,7 +106,7 @@ export class DriverService {
   async getPickedUpOrders(driverId: string) {
     return this.orderRepository.find({
       where: { status: 'accepted', driver: { id: driverId } },
-      relations: ['driver', 'items'],
+      relations: ['driver', 'items', 'user'],
     });
   }
 
