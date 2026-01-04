@@ -114,7 +114,7 @@ export class DriverService {
   async updateOrderStatus(orderId: string, status: string, driverId: string) {
     const order = await this.orderRepository.findOne({
       where: { id: orderId },
-      relations: ['driver'],
+      relations: ['driver', 'user'],
     });
 
     if (!order) {
