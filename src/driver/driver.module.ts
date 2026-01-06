@@ -20,5 +20,6 @@ import { Activity } from 'src/domain/activity.entity';
   ],
   providers: [DriverService, JwtAuthGuard, DriverGateway],
   controllers: [DriverController],
+  exports: [DriverService],
 })
 export class DriverModule {}

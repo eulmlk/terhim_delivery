@@ -15,32 +15,30 @@ import { RestaurantModule } from './restaurant/restaurant.module';
 import { AdminModule } from './admin/admin.module';
 import { InitModule } from './init/init.module';
 import { InitService } from './init/init.service';
-import { AdminService } from './admin/admin.service';
 import { MenuModule } from './menu/menu.module';
 import { PaymentModule } from './payment/payment.module';
 import { CloudModule } from './cloud/cloud.module';
 import { ProfileModule } from './profile/profile.module';
 import { ReportsModule } from './reports/reports.module';
 import { RatingsModule } from './ratings/ratings.module';
+import { BlogModule } from './blog/blog.module';
 
 @Module({
   imports: [
-    ConfigModule, // Import the ConfigModule
+    ConfigModule,
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule], // Import the ConfigModule for the TypeOrmModule
-      inject: [DatabaseConfigService], // Inject the DatabaseConfigService
+      imports: [ConfigModule],
+      inject: [DatabaseConfigService],
       useFactory: (dbConfig: DatabaseConfigService) => ({
-        type: 'postgres', // Set the database type to PostgreSQL
-        host: dbConfig.host, // Set the database host
-        port: dbConfig.port, // Set the database port
-        username: dbConfig.username, // Set the database username
-        password: dbConfig.password, // Set the database password
-        database: dbConfig.database, // Set the database name
-        entities: [__dirname + '/**/*.entity{.ts,.js}'], // Specify the entities to be used by TypeORM
-        synchronize: true, // Disable in production - this option synchronizes the database schema with the entities
-        ssl: {
-          rejectUnauthorized: false,
-        },
+        type: 'postgres',
+        host: dbConfig.host,
+        port: dbConfig.port,
+        username: dbConfig.username,
+        password: dbConfig.password,
+        database: dbConfig.database,
+        entities: [__dirname + '/**/*.entity{.ts,.js}'],
+        synchronize: true, // Disable in production
+        ssl: false, // Disable SSL completely
       }),
     }),
     HealthModule,
@@ -59,6 +57,7 @@ import { RatingsModule } from './ratings/ratings.module';
     ProfileModule,
     ReportsModule,
     RatingsModule,
+    BlogModule,
   ],
   providers: [JwtService, OtpService, InitService],
 })

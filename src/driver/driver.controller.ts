@@ -5,7 +5,6 @@ import {
   Param,
   Body,
   UseGuards,
-  ForbiddenException,
   Post,
   Req,
   HttpCode,
@@ -14,13 +13,14 @@ import { DriverService } from './driver.service';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
 import { RolesGuard } from 'src/jwt/role.guard';
 import { Roles } from 'src/jwt/role.decorator';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UpdateLocationDto } from './dto/update-location.dto';
 import { DriverLoginDto } from './dto/driver-login.dto';
 import { appendFile } from 'fs/promises';
 import { ApiResponse } from 'src/common/response.wrapper';
 import { UpdateStatusDto } from './dto/update-status.dto';
 
+@ApiTags('Drivers')
 @Controller('drivers')
 export class DriverController {
   constructor(private readonly driverService: DriverService) {}
