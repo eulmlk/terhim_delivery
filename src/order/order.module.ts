@@ -9,13 +9,19 @@ import { JwtModule } from 'src/jwt/jwt.module';
 import { Menu } from 'src/domain/menu.entity';
 import { OrderItem } from 'src/domain/order-item.entity';
 import { Activity } from 'src/domain/activity.entity';
+import { OrderGateway } from './order.gateway';
+import { DriverModule } from 'src/driver/driver.module';
+import { DriverService } from 'src/driver/driver.service';
+import { RedisModule } from 'src/redis/redis.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Order, User, Menu, OrderItem, Activity]),
     JwtModule,
+    DriverModule,
+    RedisModule,
   ],
-  providers: [OrderService, JwtAuthGuard],
+  providers: [OrderService, JwtAuthGuard, OrderGateway],
   controllers: [OrderController],
 })
 export class OrderModule {}

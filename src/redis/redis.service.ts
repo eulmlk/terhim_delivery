@@ -56,4 +56,16 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     const result = await this.redisClient.exists(key);
     return result === 1;
   }
+
+  async addToSet(key: string, value: string) {
+    await this.redisClient.sadd(key, value);
+  }
+
+  async removeFromSet(key: string, value: string) {
+    await this.redisClient.srem(key, value);
+  }
+
+  async getSet(key: string): Promise<string[]> {
+    return await this.redisClient.smembers(key);
+  }
 }
