@@ -4,6 +4,7 @@ import {
   isNotEmpty,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   isString,
   IsString,
   IsUUID,
@@ -25,4 +26,10 @@ export class CreateMenuDto {
   @IsNumber()
   @Type(() => Number)
   price: number;
+
+  @ApiProperty({ required: false })
+  @IsNotEmpty()
+  @IsString()
+  @IsOptional()
+  category?: string;
 }

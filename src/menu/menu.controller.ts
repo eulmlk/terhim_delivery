@@ -42,10 +42,12 @@ export class MenuController {
   async getAllMenus(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
-    @Body() menuSearchDto: MenuSearchDto,
+    @Query('name') name: string,
+    @Query('category') category: string,
   ): Promise<ResponseWrapper<any>> {
     const menus = await this.menuService.getAllMenus(
-      menuSearchDto,
+      name,
+      category,
       page,
       limit,
     );

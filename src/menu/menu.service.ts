@@ -10,7 +10,6 @@ import { Like, Repository } from 'typeorm';
 import { validate as isValidUUID } from 'uuid';
 import { MenuRatingDto } from './dto/menu-rating.dto';
 import { Rating } from 'src/domain/rating.entity';
-import { MenuSearchDto } from './dto/menu-search.dto';
 
 @Injectable()
 export class MenuService {
@@ -23,7 +22,12 @@ export class MenuService {
     private readonly ratingRepository: Repository<Rating>,
   ) {}
 
-  async getAllMenus(menuSearchDto: MenuSearchDto, page: number, limit: number) {
+  async getAllMenus(
+    name: string,
+    category: string,
+    page: number,
+    limit: number,
+  ) {
     // Validate page and limit
     if (Number.isNaN(page)) {
       throw new BadRequestException('Page query parameter is required.');
@@ -48,8 +52,12 @@ export class MenuService {
     // Build the query dynamically
     const queryConditions: any = {};
 
-    if (menuSearchDto.name && menuSearchDto.name.trim() !== '') {
-      queryConditions.name = Like(`%${menuSearchDto.name}%`);
+    if (name && name.trim() !== '') {
+      queryConditions.name = Like(`%${name}%`);
+    }
+
+    if (category && category.trim() !== '') {
+      queryConditions.category = Like(`%${category}%`);
     }
 
     const menuCount = await this.menuRepository.count({
