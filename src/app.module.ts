@@ -38,6 +38,9 @@ import { BlogModule } from './blog/blog.module';
         database: dbConfig.database,
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
         synchronize: true, // Disable in production
+        ssl: {
+          rejectUnauthorized: false,
+        },
       }),
     }),
     HealthModule,
