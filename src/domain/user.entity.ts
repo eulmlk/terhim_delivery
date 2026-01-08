@@ -17,6 +17,10 @@ import { DriverLocation } from './driver-location.entity';
 import { Activity } from './activity.entity';
 import { UserRating } from './user-rating.entity';
 import { Blog } from './blog.entity';
+import { BlogLike } from './blog-like.entity';
+import { BlogComment } from './blog-comment.entity';
+import { BlogView } from './blog-view.entity';
+import { CommentLike } from './comment-like.entity';
 
 @Entity('users') // Table name in the database
 @Unique(['phoneNumber', 'role']) // Composite unique constraint
@@ -78,4 +82,16 @@ export class User {
 
   @OneToMany(() => Blog, (blog) => blog.user)
   blogs: Blog[];
+
+  @OneToMany(() => BlogLike, (like) => like.user)
+  likedBlogs: BlogLike[];
+
+  @OneToMany(() => BlogComment, (comment) => comment.user)
+  commentsMade: BlogComment[];
+
+  @OneToMany(() => BlogView, (view) => view.user)
+  viewedBlogs: BlogView[];
+
+  @OneToMany(() => CommentLike, (like) => like.user)
+  likedComments: CommentLike[];
 }

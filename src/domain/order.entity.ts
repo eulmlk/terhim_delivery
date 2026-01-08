@@ -46,7 +46,7 @@ export class Order {
   @OneToMany(() => Activity, (activity) => activity.order)
   activities: Activity[];
 
-  @Expose()
+  @Expose({ name: 'totalAmount' })
   get totalAmount(): number {
     return this.items?.reduce((sum, item) => sum + item.price, 0) || 0;
   }
