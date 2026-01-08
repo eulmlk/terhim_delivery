@@ -22,6 +22,7 @@ import { ProfileModule } from './profile/profile.module';
 import { ReportsModule } from './reports/reports.module';
 import { RatingsModule } from './ratings/ratings.module';
 import { BlogModule } from './blog/blog.module';
+import { GeolocationModule } from './geolocation/geolocation.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { BlogModule } from './blog/blog.module';
     ReportsModule,
     RatingsModule,
     BlogModule,
+    GeolocationModule,
   ],
   providers: [JwtService, OtpService, InitService],
 })

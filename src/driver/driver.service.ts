@@ -18,6 +18,7 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from 'src/jwt/jwt.service';
 import { Payment } from 'src/domain/payment.entity';
 import { Activity } from 'src/domain/activity.entity';
+import { GeolocationService } from 'src/geolocation/geolocation.service';
 
 @Injectable()
 export class DriverService {
@@ -34,6 +35,7 @@ export class DriverService {
     private readonly activityRepository: Repository<Activity>,
     private readonly redisService: RedisService,
     private readonly jwtService: JwtService,
+    private readonly geolocationService: GeolocationService,
   ) {}
 
   async getUserById(userId: string) {
@@ -195,11 +197,11 @@ export class DriverService {
       const payment = this.paymentRepository.create({
         order,
         status: 'completed',
+        amount: await this.geolocationService.calculateTotalAmount(order),
         paymentDate: new Date(),
       });
 
       console.log(payment);
-      console.log(order);
 
       await this.paymentRepository.save(payment);
     }

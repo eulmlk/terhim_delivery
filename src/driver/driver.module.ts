@@ -11,12 +11,14 @@ import { DriverGateway } from './driver.gateway';
 import { RedisModule } from 'src/redis/redis.module';
 import { Payment } from 'src/domain/payment.entity';
 import { Activity } from 'src/domain/activity.entity';
+import { GeolocationModule } from 'src/geolocation/geolocation.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Order, User, DriverLocation, Payment, Activity]),
     JwtModule,
     RedisModule,
+    GeolocationModule,
   ],
   providers: [DriverService, JwtAuthGuard, DriverGateway],
   controllers: [DriverController],

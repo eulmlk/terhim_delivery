@@ -13,6 +13,7 @@ import axios from 'axios';
 import { validate as isValidUUID } from 'uuid';
 import { Payment } from 'src/domain/payment.entity';
 import { Activity } from 'src/domain/activity.entity';
+import { GeolocationService } from 'src/geolocation/geolocation.service';
 
 @Injectable()
 export class PaymentService {
@@ -25,6 +26,7 @@ export class PaymentService {
     private readonly paymentRepository: Repository<Payment>,
     @InjectRepository(Activity)
     private readonly activityRepository: Repository<Activity>,
+    private readonly geolocationService: GeolocationService,
   ) {}
 
   async makePayment(userId: any, makePaymentDto: MakePaymentDto) {
@@ -47,7 +49,7 @@ export class PaymentService {
     // Fetch order details
     const order = await this.orderRepository.findOne({
       where: { id: makePaymentDto.orderId },
-      relations: ['items', 'items.menuItem'],
+      relations: ['items', 'items.menuItem', 'items.menuItem.restaurant'],
     });
 
     if (!order) {
@@ -74,11 +76,12 @@ export class PaymentService {
     const callbackUrl =
       process.env.API_BASE + '/payment/callback' + '?txRef=' + txRef; // Callback URL
 
-    console.log(callbackUrl);
+    const totalAmount =
+      await this.geolocationService.calculateTotalAmount(order);
 
     // Prepare request payload
     const payload = {
-      amount: order.totalAmount,
+      amount: totalAmount,
       currency: 'ETB',
       first_name: user.firstName,
       last_name: user.lastName,
@@ -103,12 +106,10 @@ export class PaymentService {
         },
       );
 
-      order.status = 'payment_pending'; // Update order status
-      await this.orderRepository.save(order); // Save the updated order
-
       if (response.data.status === 'success') {
         const payment = this.paymentRepository.create({
           order: order,
+          amount: totalAmount,
           status: 'pending',
           paymentDate: new Date(),
         });
