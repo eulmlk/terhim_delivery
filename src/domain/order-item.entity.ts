@@ -20,6 +20,6 @@ export class OrderItem {
 
   @Expose()
   get price(): number {
-    return this.menuItem.price * this.quantity;
+    return this.menuItem.effectivePrice * this.quantity;
   }
 }

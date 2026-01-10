@@ -3,8 +3,8 @@ import {
   PrimaryGeneratedColumn,
   Column,
   OneToOne,
-  JoinTable,
   JoinColumn,
+  BeforeInsert,
 } from 'typeorm';
 import { Order } from './order.entity';
 
@@ -12,6 +12,9 @@ import { Order } from './order.entity';
 export class Payment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  @Column()
+  amount: number;
 
   @OneToOne(() => Order, (order) => order.payment)
   @JoinColumn()

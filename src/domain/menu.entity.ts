@@ -5,11 +5,13 @@ import {
   ManyToOne,
   ManyToMany,
   OneToMany,
+  OneToOne,
 } from 'typeorm';
 import { Restaurant } from './restaurant.entity';
-import { Order } from './order.entity';
 import { User } from './user.entity';
 import { Rating } from './rating.entity';
+import { Discount } from './discount.entity';
+import { Expose } from 'class-transformer';
 
 @Entity()
 export class Menu {
@@ -24,6 +26,9 @@ export class Menu {
 
   @Column('decimal', { precision: 10, scale: 2 }) // To handle prices
   price: number;
+
+  @ManyToOne(() => Discount, { nullable: true }) // Optional field for discount
+  discount?: Discount;
 
   @Column({ nullable: true }) // Optional field for menu category
   category?: string;
@@ -42,4 +47,25 @@ export class Menu {
 
   @OneToMany(() => Rating, (rating) => rating.ratedMenu)
   ratings: Rating[];
+
+  // Getter to calculate the effective price of the menu
+  @Expose({ name: 'effectivePrice' })
+  get effectivePrice(): number {
+    let finalPrice = this.price;
+
+    // Check if the Menu has a discount
+    if (this.discount) {
+      const now = new Date();
+      if (this.discount.startDate <= now && this.discount.endDate >= now) {
+        if (this.discount.type === 'percent') {
+          finalPrice -= (this.discount.value / 100) * this.price;
+        } else if (this.discount.type === 'flat') {
+          finalPrice -= this.discount.value;
+        }
+      }
+    }
+
+    // Ensure the final price does not go below zero
+    return Math.max(finalPrice, 0);
+  }
 }
