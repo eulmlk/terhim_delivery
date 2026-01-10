@@ -23,6 +23,7 @@ import { ReportsModule } from './reports/reports.module';
 import { RatingsModule } from './ratings/ratings.module';
 import { BlogModule } from './blog/blog.module';
 import { GeolocationModule } from './geolocation/geolocation.module';
+import { DiscountModule } from './discount/discount.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { GeolocationModule } from './geolocation/geolocation.module';
     RatingsModule,
     BlogModule,
     GeolocationModule,
+    DiscountModule,
   ],
   providers: [JwtService, OtpService, InitService],
 })

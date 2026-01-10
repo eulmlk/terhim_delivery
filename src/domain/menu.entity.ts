@@ -27,8 +27,8 @@ export class Menu {
   @Column('decimal', { precision: 10, scale: 2 }) // To handle prices
   price: number;
 
-  @OneToOne(() => Discount, (discount) => discount.menu) // One-to-one relationship with Discount
-  discount: Discount;
+  @ManyToOne(() => Discount, { nullable: true }) // Optional field for discount
+  discount?: Discount;
 
   @Column({ nullable: true }) // Optional field for menu category
   category?: string;
