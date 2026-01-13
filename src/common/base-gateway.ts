@@ -22,33 +22,43 @@ export class BaseGateway implements OnGatewayConnection, OnGatewayDisconnect {
   async handleConnection(client: Socket) {
     console.log('New connection:', client.id);
     try {
-      const token = client.handshake.query.token?.toString();
-      if (!token) {
-        throw new Error('Authentication token not provided');
+      // Extract the Authorization header
+      const authHeader = client.handshake.headers['authorization'];
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        throw new Error('Authorization token not provided or invalid');
       }
 
+      // Extract the token from the Authorization header
+      const token = authHeader.split(' ')[1]; // Remove "Bearer " prefix
+      if (!token) {
+        throw new Error('Token not found in Authorization header');
+      }
+
+      // Validate the token
       const payload = this.jwtService.validateToken(token, 'access');
       const userId = payload.id;
-      const user = await this.driverService.getUserById(userId);
 
+      // Fetch user details
+      const user = await this.driverService.getUserById(userId);
       if (!user) {
         throw new Error('User not found');
       }
 
+      // Attach user data to the socket object
       client.data.user = user;
 
+      // Store the socket ID in Redis based on the user's role
       if (user.role === 'driver') {
-        // Store driver socket in Redis
         await this.redisService.set(userId, client.id, this.timeout);
         console.log(`Driver with id ${userId} connected`);
       } else if (user.role === 'client') {
-        // Store client socket in Redis
         await this.redisService.set(userId, client.id, this.timeout);
         console.log(`Client with id ${userId} connected`);
       } else {
         throw new Error('Invalid user role');
       }
     } catch (error) {
+      // Handle authentication errors
       client.emit('response', {
         success: false,
         message: error.message,
