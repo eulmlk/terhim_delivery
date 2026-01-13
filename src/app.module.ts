@@ -24,6 +24,12 @@ import { RatingsModule } from './ratings/ratings.module';
 import { BlogModule } from './blog/blog.module';
 import { GeolocationModule } from './geolocation/geolocation.module';
 import { DiscountModule } from './discount/discount.module';
+import { MessagesModule } from './messages/messages.module';
+import { EventsController } from './events/events.controller';
+import { EventsModule } from './events/events.module';
+import { Messages2Controller } from './messages2/messages2.controller';
+import { Messages2Module } from './messages2/messages2.module';
+import { Events2Module } from './events2/events2.module';
 
 @Module({
   imports: [
@@ -61,7 +67,12 @@ import { DiscountModule } from './discount/discount.module';
     BlogModule,
     GeolocationModule,
     DiscountModule,
+    MessagesModule,
+    EventsModule,
+    Messages2Module,
+    Events2Module,
   ],
   providers: [JwtService, OtpService, InitService],
+  controllers: [EventsController, Messages2Controller],
 })
 export class AppModule {}

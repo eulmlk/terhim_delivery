@@ -76,7 +76,7 @@ export class OrderService {
       });
 
       if (!menuItem) {
-        throw new NotFoundException('Menu item not found');
+        throw new NotFoundException('Menu item not found: ' + item.menuItemId);
       }
 
       menuItems.push(

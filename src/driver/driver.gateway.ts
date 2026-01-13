@@ -123,6 +123,20 @@ export class DriverGateway extends BaseGateway {
         driverId,
       );
 
+      // Notify the client who made the order
+      const clientId = await this.redisService.get(order.user.id); // Fetch client socket ID from Redis
+      if (clientId) {
+        this.server.to(clientId).emit('order-status-update', {
+          success: true,
+          message: 'Order status updated',
+          data: order,
+        });
+      } else {
+        console.warn(
+          `Client with ID ${order.user.id} is not connected. Could not send status update.`,
+        );
+      }
+
       // Broadcast the updated order to subscribed clients
       await this.broadcastOrderUpdate(order);
 
@@ -135,7 +149,13 @@ export class DriverGateway extends BaseGateway {
         },
       };
     } catch (error) {
-      return { event: 'response', data: { message: error.message } };
+      return {
+        event: 'response',
+        data: {
+          success: false,
+          message: error.message,
+        },
+      };
     }
   }
 
