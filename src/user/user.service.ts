@@ -114,7 +114,7 @@ export class UserService {
     }
 
     const existingUser = await this.userRepository.findOne({
-      where: { phoneNumber: payload.phoneNumber },
+      where: { phoneNumber: payload.phoneNumber, role: 'client' },
     });
 
     if (existingUser) {
