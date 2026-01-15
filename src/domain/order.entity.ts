@@ -24,6 +24,12 @@ export class Order {
   @Column('timestamp', { default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 
+  @Column('timestamp', { nullable: true })
+  respondedAt?: Date;
+
+  @Column('timestamp', { nullable: true })
+  deliveredAt?: Date;
+
   @Column()
   address: string;
 
@@ -49,5 +55,14 @@ export class Order {
   @Expose({ name: 'totalAmount' })
   get totalAmount(): number {
     return this.items?.reduce((sum, item) => sum + item.price, 0) || 0;
+  }
+
+  @Expose({ name: 'deliveryTime' })
+  get deliveryTime(): number {
+    if (!this.deliveredAt || !this.respondedAt) {
+      return -1;
+    }
+
+    return this.deliveredAt.getTime() - this.respondedAt.getTime();
   }
 }

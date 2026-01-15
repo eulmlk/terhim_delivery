@@ -31,8 +31,14 @@ export class ReportsController {
   })
   async getUserActions(
     @Query('type') type: string = 'client',
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
   ): Promise<ResponseWrapper<any>> {
-    const report = await this.reportsService.getUserActions(type);
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const report = await this.reportsService.getUserActions(type, start, end);
+
     return new ResponseWrapper(
       'User actions report fetched successfully',
       200,
@@ -41,24 +47,27 @@ export class ReportsController {
   }
 
   @ApiBearerAuth('token')
-  @Get('/earnings/today')
+  @Get('/earnings')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
   @ApiOperation({
-    summary: "Get today's earnings",
-    description: 'Fetch the total earnings for today.',
+    summary: 'Get earnings made on the specified date range',
+    description: 'Fetchs the total earnings for the specified date range.',
   })
   @ApiResponse({
     status: 200,
-    description: "Today's earnings fetched successfully.",
+    description: 'Earnings fetched successfully.',
   })
-  async getTodayEarnings(): Promise<ResponseWrapper<any>> {
-    const report = await this.reportsService.getTodayEarnings();
-    return new ResponseWrapper(
-      "Today's earnings fetched successfully",
-      200,
-      report,
-    );
+  async getTodayEarnings(
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ): Promise<ResponseWrapper<any>> {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const report = await this.reportsService.getEarnings(start, end);
+
+    return new ResponseWrapper('Earnings fetched successfully', 200, report);
   }
 
   @ApiBearerAuth('token')
@@ -75,11 +84,53 @@ export class ReportsController {
   })
   async getTodayOrders(
     @Query('delivered') delivered: number = 0,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
   ): Promise<ResponseWrapper<any>> {
-    const report = await this.reportsService.getTodayOrders(delivered === 1);
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const report = await this.reportsService.getOrderReport(
+      delivered === 1,
+      start,
+      end,
+    );
 
     return new ResponseWrapper(
       "Today's total orders fetched successfully",
+      200,
+      report,
+    );
+  }
+
+  @ApiBearerAuth('token')
+  @Get('/driver-performance/:driverId')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
+  @ApiOperation({
+    summary: 'Get driver performance',
+    description: 'Fetch the performance of a driver.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Driver performance fetched successfully.',
+  })
+  async getDriverPerformance(
+    @Param('driverId') driverId: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ): Promise<ResponseWrapper<any>> {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const report = await this.reportsService.getDriverPerformance(
+      driverId,
+      start,
+      end,
+    );
+
+    return new ResponseWrapper(
+      'Driver performance fetched successfully',
       200,
       report,
     );

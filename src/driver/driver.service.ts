@@ -138,6 +138,7 @@ export class DriverService {
     }
 
     order.driver = driver; // Assign the driver to the order
+    order.respondedAt = new Date();
 
     const activity = this.activityRepository.create({
       user: driver,
@@ -207,6 +208,7 @@ export class DriverService {
     }
 
     order.status = 'completed';
+    order.deliveredAt = new Date();
 
     const activity = this.activityRepository.create({
       user: driver,
