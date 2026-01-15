@@ -95,6 +95,7 @@ export class DriverGateway extends BaseGateway {
     client.emit('response', {
       success: true,
       message: 'Subscribed to pending orders',
+      data: await this.driverService.getPendingOrders(),
     });
   }
 
