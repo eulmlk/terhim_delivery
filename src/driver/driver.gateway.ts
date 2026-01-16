@@ -17,6 +17,7 @@ import { BaseGateway } from 'src/common/base-gateway';
 import { RedisService } from 'src/redis/redis.service';
 import { Order } from 'src/domain/order.entity';
 import { UpdateStatusDto } from './dto/update-status.dto';
+import { UpdateStatusWebsocketDto } from './dto/update-status.websocket.dto';
 
 @WebSocketGateway()
 export class DriverGateway extends BaseGateway {
@@ -104,10 +105,7 @@ export class DriverGateway extends BaseGateway {
   @Roles('driver')
   async handleOrderStatusUpdate(
     @MessageBody()
-    orderData: {
-      status: UpdateStatusDto['status'];
-      orderId: string;
-    },
+    orderData: UpdateStatusWebsocketDto,
     @ConnectedSocket() client: Socket,
   ): Promise<WsResponse<any>> {
     try {

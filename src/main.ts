@@ -17,6 +17,13 @@ async function bootstrap() {
     }),
   );
 
+  // Enable CORS with default or custom options
+  app.enableCors({
+    origin: 'http://localhost:8080', // Replace with the frontend's URL
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true, // Set to true if you need to include cookies
+  });
+
   // Swagger Configuration
   const config = new DocumentBuilder()
     .setTitle('My API')
