@@ -60,9 +60,20 @@ export class AdminService {
   }
 
   async createDriver(driverData: CreateDriverDto): Promise<User> {
-    const driver = this.userRepository.create(driverData);
-    driver.role = 'driver';
-    return this.userRepository.save(driver);
+    const driver = await this.userRepository.findOneBy({
+      phoneNumber: driverData.phoneNumber,
+    });
+
+    if (driver) {
+      throw new BadRequestException(
+        'Driver with this phone number already exists',
+      );
+    }
+
+    const newDriver = this.userRepository.create(driverData);
+    newDriver.role = 'driver';
+
+    return this.userRepository.save(newDriver);
   }
 
   async updateDriver(id: string, driverData: UpdateDriverDto): Promise<User> {

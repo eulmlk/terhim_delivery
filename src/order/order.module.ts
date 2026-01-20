@@ -13,6 +13,7 @@ import { OrderGateway } from './order.gateway';
 import { DriverModule } from 'src/driver/driver.module';
 import { DriverService } from 'src/driver/driver.service';
 import { RedisModule } from 'src/redis/redis.module';
+import { GeolocationModule } from 'src/geolocation/geolocation.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { RedisModule } from 'src/redis/redis.module';
     JwtModule,
     DriverModule,
     RedisModule,
+    GeolocationModule,
   ],
   providers: [OrderService, JwtAuthGuard, OrderGateway],
   controllers: [OrderController],

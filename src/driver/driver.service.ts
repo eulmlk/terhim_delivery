@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Order } from 'src/domain/order.entity';
-import { Repository } from 'typeorm';
+import { Brackets, Like, Repository } from 'typeorm';
 import { UpdateLocationDto } from './dto/update-location.dto';
 import { DriverLocation } from 'src/domain/driver-location.entity';
 import { validate as isValidUUID } from 'uuid';
@@ -37,6 +37,20 @@ export class DriverService {
     private readonly jwtService: JwtService,
     private readonly geolocationService: GeolocationService,
   ) {}
+
+  async getOrderJSON(order: Order): Promise<any> {
+    const totalAmount = await this.geolocationService.calculateTotalAmount(
+      order.id,
+    );
+    const price = order.totalAmount;
+
+    return {
+      ...order,
+      price,
+      deliveryFee: totalAmount - price,
+      total: totalAmount,
+    };
+  }
 
   async getUserById(userId: string) {
     console.log('userId', userId);
@@ -104,6 +118,69 @@ export class DriverService {
     });
   }
 
+  async getPendingOrdersWithParams(
+    page: number,
+    limit: number,
+    search: string,
+  ) {
+    if (Number.isNaN(page)) {
+      page = 1;
+    }
+
+    if (Number.isNaN(limit)) {
+      limit = 10;
+    }
+
+    if (page < 1) {
+      throw new BadRequestException('Page number must be greater than 0');
+    }
+
+    if (limit < 1) {
+      throw new BadRequestException('Limit must be greater than 0');
+    }
+
+    if (search == undefined || search.length === 0) {
+      const [orders, total] = await this.orderRepository.findAndCount({
+        where: { status: 'pending' },
+        relations: ['user', 'items'],
+        take: limit,
+        skip: (page - 1) * limit,
+      });
+
+      return { orders, total, page, limit };
+    }
+
+    if (search.length < 3) {
+      throw new BadRequestException(
+        'Search query must be at least 3 characters',
+      );
+    }
+
+    const query = this.orderRepository
+      .createQueryBuilder('order')
+      .leftJoinAndSelect('order.user', 'user')
+      .leftJoinAndSelect('order.items', 'items')
+      .leftJoinAndSelect('items.menuItem', 'menuItem')
+      .where('order.status = :status', { status: 'pending' })
+      .andWhere(
+        new Brackets((qb) => {
+          qb.where('user.firstName LIKE :search', { search: `%${search}%` })
+            .orWhere('user.lastName LIKE :search', { search: `%${search}%` })
+            .orWhere('menuItem.name LIKE :search', { search: `%${search}%` });
+        }),
+      )
+      .take(limit)
+      .skip((page - 1) * limit);
+
+    const [orders, total] = await query.getManyAndCount();
+
+    const orderJSONs = orders.map(async (order) => {
+      await this.getOrderJSON(order);
+    });
+
+    return { orderJSONs, total, page, limit };
+  }
+
   // Get picked-up (accepted) orders for a specific driver
   async getPickedUpOrders(driverId: string) {
     return this.orderRepository.find({
@@ -150,8 +227,7 @@ export class DriverService {
     });
 
     await this.activityRepository.save(activity);
-
-    return this.orderRepository.save(order);
+    return await this.getOrderJSON(await this.orderRepository.save(order));
   }
 
   // Mark an order as completed
@@ -198,7 +274,7 @@ export class DriverService {
       const payment = this.paymentRepository.create({
         order,
         status: 'completed',
-        amount: await this.geolocationService.calculateTotalAmount(order),
+        amount: await this.geolocationService.calculateTotalAmount(order.id),
         paymentDate: new Date(),
       });
 
@@ -217,7 +293,8 @@ export class DriverService {
     });
 
     await this.activityRepository.save(activity);
-    return this.orderRepository.save(order);
+
+    return await this.getOrderJSON(await this.orderRepository.save(order));
   }
 
   async updateLocation(updateLocationDto: UpdateLocationDto, driverId: string) {
