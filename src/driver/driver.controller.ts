@@ -8,15 +8,14 @@ import {
   Post,
   Req,
   HttpCode,
+  Query,
 } from '@nestjs/common';
 import { DriverService } from './driver.service';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
 import { RolesGuard } from 'src/jwt/role.guard';
 import { Roles } from 'src/jwt/role.decorator';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { UpdateLocationDto } from './dto/update-location.dto';
+import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { DriverLoginDto } from './dto/driver-login.dto';
-import { appendFile } from 'fs/promises';
 import { ApiResponse } from 'src/common/response.wrapper';
 import { UpdateStatusDto } from './dto/update-status.dto';
 
@@ -40,11 +39,23 @@ export class DriverController {
   @Get('orders/pending')
   @UseGuards(JwtAuthGuard, new RolesGuard('driver'))
   @Roles('driver')
-  async viewPendingOrders() {
+  @ApiQuery({ name: 'page', required: false, description: 'Page number' })
+  @ApiQuery({ name: 'limit', required: false, description: 'Items per page' })
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    description:
+      'Search query, it will be matched against the user name, menu item name and restaurant name',
+  })
+  async viewPendingOrders(
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
+    @Query('search') search: string = '',
+  ) {
     return new ApiResponse(
       'Successfully fetched pending orders',
       200,
-      await this.driverService.getPendingOrders(),
+      await this.driverService.getPendingOrdersWithParams(page, limit, search),
     );
   }
 

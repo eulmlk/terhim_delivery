@@ -12,6 +12,8 @@ import { RedisModule } from 'src/redis/redis.module';
 import { Payment } from 'src/domain/payment.entity';
 import { Activity } from 'src/domain/activity.entity';
 import { GeolocationModule } from 'src/geolocation/geolocation.module';
+import { OrderModule } from 'src/order/order.module';
+import { OrderService } from 'src/order/order.service';
 
 @Module({
   imports: [

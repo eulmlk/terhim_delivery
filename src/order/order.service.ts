@@ -14,6 +14,7 @@ import { validate as isValidUUID } from 'uuid';
 import { Menu } from 'src/domain/menu.entity';
 import { OrderItem } from 'src/domain/order-item.entity';
 import { Activity } from 'src/domain/activity.entity';
+import { GeolocationService } from 'src/geolocation/geolocation.service';
 
 @Injectable()
 export class OrderService {
@@ -28,6 +29,7 @@ export class OrderService {
     private readonly orderItemRepository: Repository<OrderItem>,
     @InjectRepository(Activity)
     private readonly activityRepository: Repository<Activity>,
+    private readonly geolocationService: GeolocationService,
   ) {}
 
   private async validateUserId(userId: string): Promise<void> {
@@ -54,10 +56,21 @@ export class OrderService {
     }
   }
 
-  async createOrder(
-    userId: string,
-    createOrderDto: CreateOrderDto,
-  ): Promise<Order> {
+  async getOrderJSON(order: Order): Promise<any> {
+    const totalAmount = await this.geolocationService.calculateTotalAmount(
+      order.id,
+    );
+    const price = order.totalAmount;
+
+    return {
+      ...order,
+      price,
+      deliveryFee: totalAmount - price,
+      total: totalAmount,
+    };
+  }
+
+  async createOrder(userId: string, createOrderDto: CreateOrderDto) {
     await this.validateUserId(userId);
 
     const user = await this.userRepository.findOneOrFail({
@@ -104,10 +117,10 @@ export class OrderService {
 
     await this.activityRepository.save(activity);
 
-    return await this.orderRepository.save(order);
+    return await this.getOrderJSON(await this.orderRepository.save(order));
   }
 
-  async getOrdersByUserId(userId: string): Promise<Order[]> {
+  async getOrdersByUserId(userId: string) {
     await this.validateUserId(userId);
 
     const user = await this.userRepository.findOneOrFail({
@@ -120,13 +133,15 @@ export class OrderService {
 
     console.log(user);
 
-    return await this.orderRepository.find({
+    const orders = await this.orderRepository.find({
       where: { user: { id: userId } }, // Filter by userId
       relations: ['items'], // Include menuItems in the response
     });
+
+    return orders.map(async (order) => await this.getOrderJSON(order));
   }
 
-  async getOrderById(orderId: string, userId: string): Promise<Order> {
+  async getOrderById(orderId: string, userId: string) {
     await this.validateOrderId(orderId);
     await this.validateUserId(userId);
 
@@ -141,14 +156,14 @@ export class OrderService {
       throw new ForbiddenException('Order not found or you do not have access');
     }
 
-    return order;
+    return await this.getOrderJSON(order);
   }
 
   async updateOrder(
     orderId: string,
     userId: string,
     updateOrderDto: UpdateOrderDto,
-  ): Promise<Order> {
+  ) {
     await this.validateOrderId(orderId);
     await this.validateUserId(userId);
 
@@ -197,10 +212,10 @@ export class OrderService {
 
     await this.activityRepository.save(activity);
 
-    return await this.orderRepository.save(order);
+    return await this.getOrderJSON(await this.orderRepository.save(order));
   }
 
-  async cancelOrder(orderId: string, userId: string): Promise<Order> {
+  async cancelOrder(orderId: string, userId: string) {
     await this.validateOrderId(orderId);
     await this.validateUserId(userId);
 
@@ -217,6 +232,6 @@ export class OrderService {
     });
 
     await this.activityRepository.save(activity);
-    return await this.orderRepository.save(order);
+    return await this.getOrderJSON(await this.orderRepository.save(order));
   }
 }

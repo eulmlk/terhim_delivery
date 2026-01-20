@@ -76,8 +76,9 @@ export class PaymentService {
     const callbackUrl =
       process.env.API_BASE + '/payment/callback' + '?txRef=' + txRef; // Callback URL
 
-    const totalAmount =
-      await this.geolocationService.calculateTotalAmount(order);
+    const totalAmount = await this.geolocationService.calculateTotalAmount(
+      order.id,
+    );
 
     // Prepare request payload
     const payload = {

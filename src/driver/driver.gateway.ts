@@ -16,7 +16,6 @@ import { SocketRolesGuard } from 'src/jwt/socketRole.guard';
 import { BaseGateway } from 'src/common/base-gateway';
 import { RedisService } from 'src/redis/redis.service';
 import { Order } from 'src/domain/order.entity';
-import { UpdateStatusDto } from './dto/update-status.dto';
 import { UpdateStatusWebsocketDto } from './dto/update-status.websocket.dto';
 
 @WebSocketGateway()
