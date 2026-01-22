@@ -62,12 +62,14 @@ export class OrderService {
     );
     const price = order.totalAmount;
 
-    return {
+    const result = {
       ...order,
       price,
       deliveryFee: totalAmount - price,
       total: totalAmount,
     };
+
+    return result;
   }
 
   async createOrder(userId: string, createOrderDto: CreateOrderDto) {
@@ -131,14 +133,17 @@ export class OrderService {
       throw new NotFoundException('User not found');
     }
 
-    console.log(user);
-
     const orders = await this.orderRepository.find({
       where: { user: { id: userId } }, // Filter by userId
       relations: ['items'], // Include menuItems in the response
     });
 
-    return orders.map(async (order) => await this.getOrderJSON(order));
+    const orderJsons = [];
+    for (const order of orders) {
+      orderJsons.push(await this.getOrderJSON(order));
+    }
+
+    return orderJsons;
   }
 
   async getOrderById(orderId: string, userId: string) {

@@ -1,5 +1,4 @@
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
-import { WsException } from '@nestjs/websockets';
 import { JwtService } from 'src/jwt/jwt.service';
 import { Socket } from 'socket.io';
 
@@ -12,7 +11,7 @@ export class WebSocketAuthGuard implements CanActivate {
     const token = this.extractTokenFromQuery(client);
 
     if (!token) {
-      throw new WsException('Missing token');
+      throw new Error('Missing token');
     }
 
     try {
@@ -21,7 +20,10 @@ export class WebSocketAuthGuard implements CanActivate {
       client.data.user = payload; // Attach the payload to the socket's data
       return true;
     } catch (error) {
-      throw new WsException(error.message || 'Invalid token');
+      client.emit('response', {
+        success: false,
+        message: error.message,
+      });
     }
   }
 

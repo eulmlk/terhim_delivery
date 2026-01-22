@@ -70,8 +70,6 @@ export class GeolocationService {
 
     order.items.forEach((item) => {
       // Push delivery address
-      console.log(item);
-
       const address = item.menuItem.restaurant.location;
       sourceAddress.push(address);
 

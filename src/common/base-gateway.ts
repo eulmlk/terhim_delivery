@@ -74,6 +74,17 @@ export class BaseGateway implements OnGatewayConnection, OnGatewayDisconnect {
         await this.redisService.delete(client.id);
       }
 
+      this.redisService.removeFromSet('pending-orders', user.id);
+
+      const keyPrefix = 'subscribed-clients';
+      const keys = await this.redisService.keys(`${keyPrefix}-*`);
+      for (const key of keys) {
+        await this.redisService.removeFromSet(key, user.id);
+      }
+
+      const key = `subscribed-clients-${user.id}`;
+      await this.redisService.delete(key);
+
       console.log('Disconnected:', client.id);
     } catch (error) {
       console.error(`Error during disconnection: ${error.message}`);

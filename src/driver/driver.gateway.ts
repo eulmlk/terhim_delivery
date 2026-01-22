@@ -48,7 +48,7 @@ export class DriverGateway extends BaseGateway {
       this.broadcastDriverLocation(driverId, locationData);
 
       return {
-        event: 'response',
+        event: 'location-updated',
         data: {
           success: true,
           message: 'Location updated successfully',
@@ -87,12 +87,10 @@ export class DriverGateway extends BaseGateway {
   @Roles('driver') // Ensure only drivers can access this handler
   async handlePendingOrderSubscription(@ConnectedSocket() client: Socket) {
     const driverId = client.data.user.id;
-
     console.log(`Driver ${driverId} subscribed to pending orders`);
-
     this.redisService.addToSet('pending-orders', driverId);
 
-    client.emit('response', {
+    client.emit('subscribed-pending-orders', {
       success: true,
       message: 'Subscribed to pending orders',
       data: await this.driverService.getPendingOrders(),
@@ -139,7 +137,7 @@ export class DriverGateway extends BaseGateway {
       await this.broadcastOrderUpdate(order);
 
       return {
-        event: 'response',
+        event: 'status-updated',
         data: {
           success: true,
           message: 'Order status updated successfully',
