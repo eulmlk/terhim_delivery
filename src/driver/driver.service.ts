@@ -174,11 +174,12 @@ export class DriverService {
 
     const [orders, total] = await query.getManyAndCount();
 
-    const orderJSONs = orders.map(async (order) => {
-      await this.getOrderJSON(order);
-    });
+    const orderJSONs = [];
+    for (const order of orders) {
+      orderJSONs.push(await this.getOrderJSON(order));
+    }
 
-    return { orderJSONs, total, page, limit };
+    return { orders: orderJSONs, total, page, limit };
   }
 
   // Get picked-up (accepted) orders for a specific driver
