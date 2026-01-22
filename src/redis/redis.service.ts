@@ -1,6 +1,6 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import Redis from 'ioredis';
+import Redis, { RedisOptions } from 'ioredis';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -12,12 +12,25 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   async onModuleInit() {
     const host = this.configService.get<string>('REDIS_HOST', '0.0.0.0');
     const port = this.configService.get<number>('REDIS_PORT', 0);
+    const username = this.configService.get<string>('REDIS_USERNAME');
+    const password = this.configService.get<string>('REDIS_PASSWORD');
 
-    // Create a new Redis client
-    this.redisClient = new Redis({
+    // Create Redis client configuration
+    const redisOptions: RedisOptions = {
       host,
       port,
-    });
+    };
+
+    // Conditionally set username and password
+    if (username) {
+      redisOptions.username = username;
+    }
+    if (password) {
+      redisOptions.password = password;
+    }
+
+    // Create a new Redis client
+    this.redisClient = new Redis(redisOptions);
 
     // Log a message when connected to Redis
     this.redisClient.on('connect', () => {
