@@ -62,6 +62,7 @@ export class AdminService {
   async createDriver(driverData: CreateDriverDto): Promise<User> {
     const driver = await this.userRepository.findOneBy({
       phoneNumber: driverData.phoneNumber,
+      role: 'driver',
     });
 
     if (driver) {
