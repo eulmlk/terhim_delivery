@@ -6,30 +6,48 @@ import { ConfigService } from '@nestjs/config';
 export class JwtService {
   constructor(private readonly configService: ConfigService) {}
 
+  getSecret(type: 'access' | 'refresh' | 'otp' | 'admin-access'): string {
+    if (type === 'access' || type === 'admin-access') {
+      return this.configService.get<string>('JWT_ACCESS_SECRET');
+    }
+
+    if (type === 'refresh') {
+      return this.configService.get<string>('JWT_REFRESH_SECRET');
+    }
+
+    return this.configService.get<string>('JWT_OTP_SECRET');
+  }
+
+  getExpiry(type: 'access' | 'refresh' | 'otp' | 'admin-access'): string {
+    if (type === 'access') {
+      return '5m';
+    }
+
+    if (type === 'refresh') {
+      return '7d';
+    }
+
+    if (type === 'otp') {
+      return '30m';
+    }
+
+    return '15m';
+  }
+
   // Generates a JWT token based on the payload and token type
-  generateToken(payload: object, type: 'access' | 'refresh' | 'otp'): string {
-    const secret = this.configService.get<string>(
-      type === 'access'
-        ? 'JWT_ACCESS_SECRET'
-        : type === 'refresh'
-          ? 'JWT_REFRESH_SECRET'
-          : 'JWT_OTP_SECRET',
-    );
-    const expiresIn =
-      type === 'access' ? '5m' : type === 'refresh' ? '7d' : '30m';
+  generateToken(
+    payload: object,
+    type: 'access' | 'refresh' | 'otp' | 'admin-access',
+  ): string {
+    const secret = this.getSecret(type);
+    const expiresIn = this.getExpiry(type);
 
     return jwt.sign(payload, secret, { expiresIn });
   }
 
   // Validates a JWT token based on the token and token type
   validateToken(token: string, type: 'access' | 'refresh' | 'otp'): any {
-    const secret = this.configService.get<string>(
-      type === 'access'
-        ? 'JWT_ACCESS_SECRET'
-        : type === 'refresh'
-          ? 'JWT_REFRESH_SECRET'
-          : 'JWT_OTP_SECRET',
-    );
+    const secret = this.getSecret(type);
 
     try {
       return jwt.verify(token, secret);

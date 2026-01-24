@@ -1,12 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import {
-  IsDate,
-  IsEnum,
-  IsNotEmpty,
-  IsNumber,
-  IsString,
-} from 'class-validator';
+import { IsEnum, IsNotEmpty, IsNumber, IsString } from 'class-validator';
 
 export class CreateDiscountDto {
   @ApiProperty()
@@ -17,23 +10,28 @@ export class CreateDiscountDto {
   @ApiProperty()
   @IsNumber()
   @IsNotEmpty()
-  @Type(() => Number)
   value: number;
 
-  @ApiProperty()
+  @ApiProperty({
+    description: "Type must be either 'percent' or 'flat'",
+  })
   @IsNotEmpty()
   @IsEnum(['percent', 'flat'], {
     message: "Type must be either 'percent' or 'flat'",
   })
   type: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    description: 'Start date in string format (e.g., "2025-01-01T00:00:00Z")',
+  })
+  @IsString()
   @IsNotEmpty()
-  @IsDate()
-  startDate: Date;
+  startDate: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    description: 'End date in string format (e.g., "2025-12-31T23:59:59Z")',
+  })
+  @IsString()
   @IsNotEmpty()
-  @IsDate()
-  endDate: Date;
+  endDate: string;
 }

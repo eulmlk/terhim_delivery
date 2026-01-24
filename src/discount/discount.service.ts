@@ -25,19 +25,21 @@ export class DiscountService {
   ) {}
 
   async createDiscount(
-    userId: string,
     createDiscountDto: CreateDiscountDto,
   ): Promise<Discount> {
-    if (!isValidUUID(userId)) {
-      throw new BadRequestException('Invalid user ID');
+    const startDate = new Date(createDiscountDto.startDate);
+    const endDate = new Date(createDiscountDto.endDate);
+
+    if (Number.isNaN(startDate.getTime())) {
+      throw new BadRequestException('Invalid start date');
     }
 
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-    });
+    if (Number.isNaN(endDate.getTime())) {
+      throw new BadRequestException('Invalid end date');
+    }
 
-    if (!user) {
-      throw new NotFoundException('User not found');
+    if (startDate > endDate) {
+      throw new BadRequestException('Start date must be before end date');
     }
 
     const discount = this.discountRepository.create({
@@ -110,7 +112,11 @@ export class DiscountService {
       throw new NotFoundException('Discount not found');
     }
 
-    addDiscountToMenuDto.menuIds.forEach(async (menuId) => {
+    if (addDiscountToMenuDto.menuIds.length === 0) {
+      throw new BadRequestException('No menu IDs provided');
+    }
+
+    for (const menuId of addDiscountToMenuDto.menuIds) {
       if (!isValidUUID(menuId)) {
         throw new BadRequestException('Invalid menu ID: ' + menuId);
       }
@@ -125,7 +131,7 @@ export class DiscountService {
 
       menu.discount = discount;
       await this.menuRepository.save(menu);
-    });
+    }
 
     return await this.discountRepository.findOne({
       where: { id: discountId },
@@ -147,7 +153,7 @@ export class DiscountService {
     }
 
     return await this.menuRepository.find({
-      where: { discount },
+      where: { discount: { id: discountId } },
     });
   }
 
