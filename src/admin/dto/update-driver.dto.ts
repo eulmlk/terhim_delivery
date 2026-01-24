@@ -42,4 +42,16 @@ export class UpdateDriverDto {
     message: 'Invalid email address format',
   })
   email?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  licensePlateNumber?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  vehicleType?: string;
 }

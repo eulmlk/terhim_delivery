@@ -46,6 +46,12 @@ export class User {
   @Column({ nullable: true }) // Optional field for user's email
   email?: string;
 
+  @Column({ nullable: true })
+  licensePlateNumber?: string;
+
+  @Column({ nullable: true })
+  vehicleType?: string;
+
   @Column({ nullable: true }) // Optional field for user's profile picture
   profilePicture?: string;
 

@@ -39,4 +39,14 @@ export class CreateDriverDto {
     message: 'Invalid email address format',
   })
   email?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  licensePlateNumber: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  vehicleType: string;
 }
