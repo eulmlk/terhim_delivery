@@ -20,30 +20,46 @@ import { LoginDto } from './dto/admin-login.dto';
 import { JwtAuthGuard } from 'src/jwt/jwt.guard';
 import { RolesGuard } from 'src/jwt/role.guard';
 import { Roles } from 'src/jwt/role.decorator';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
 @Controller('admin')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
+  @ApiBearerAuth('token')
   @Get('drivers')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Retrieve a menu by ID',
+    description: 'Fetch details of a specific menu by its ID in a restaurant.',
+  })
   async getAllDrivers(): Promise<ResponseWrapper<User[]>> {
     const drivers = await this.adminService.getAllDrivers();
     return new ResponseWrapper('Drivers retrieved successfully', 200, drivers);
   }
 
+  @ApiBearerAuth('token')
   @Get('drivers/:id')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Retrieve a menu by ID',
+    description: 'Fetch details of a specific menu by its ID in a restaurant.',
+  })
   async getDriverById(@Param('id') id: string): Promise<ResponseWrapper<User>> {
     const driver = await this.adminService.getDriverById(id);
     return new ResponseWrapper('Driver retrieved successfully', 200, driver);
   }
 
+  @ApiBearerAuth('token')
   @Post('drivers')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Retrieve a menu by ID',
+    description: 'Fetch details of a specific menu by its ID in a restaurant.',
+  })
   async createDriver(
     @Body() driverData: CreateDriverDto,
   ): Promise<ResponseWrapper<User>> {
@@ -51,9 +67,14 @@ export class AdminController {
     return new ResponseWrapper('Driver created successfully', 201, newDriver);
   }
 
+  @ApiBearerAuth('token')
   @Put('drivers/:id')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Retrieve a menu by ID',
+    description: 'Fetch details of a specific menu by its ID in a restaurant.',
+  })
   async updateDriver(
     @Param('id') id: string,
     @Body() driverData: UpdateDriverDto,
@@ -66,14 +87,20 @@ export class AdminController {
     );
   }
 
+  @ApiBearerAuth('token')
   @Delete('drivers/:id')
   @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
   @Roles('admin')
+  @ApiOperation({
+    summary: 'Retrieve a menu by ID',
+    description: 'Fetch details of a specific menu by its ID in a restaurant.',
+  })
   @HttpCode(204)
   async deleteDriver(@Param('id') id: string): Promise<void> {
     await this.adminService.deleteDriver(id);
   }
 
+  @ApiBearerAuth('token')
   @Post('login')
   @HttpCode(200)
   async login(
@@ -87,8 +114,13 @@ export class AdminController {
     return new ResponseWrapper('Login successful', 200, token);
   }
 
+  @ApiBearerAuth('token')
   @Post('tokens/refresh')
   @HttpCode(200)
+  @ApiOperation({
+    summary: 'Retrieve a menu by ID',
+    description: 'Fetch details of a specific menu by its ID in a restaurant.',
+  })
   async refreshToken(
     @Headers() headers: any,
   ): Promise<ResponseWrapper<{ accessToken: string }>> {

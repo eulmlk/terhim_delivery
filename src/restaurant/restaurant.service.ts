@@ -101,6 +101,22 @@ export class RestaurantService {
     page: number = 1, // Default page is 1
     limit: number = 10, // Default limit is 10
   ): Promise<Menu[]> {
+    if (Number.isNaN(page)) {
+      throw new BadRequestException('Invalid page number');
+    }
+
+    if (Number.isNaN(limit)) {
+      throw new BadRequestException('Invalid limit number');
+    }
+
+    if (page < 1) {
+      throw new BadRequestException('Page number must be greater than 0');
+    }
+
+    if (limit < 1) {
+      throw new BadRequestException('Limit must be greater than 0');
+    }
+
     // Validate restaurantId
     if (!isValidUUID(restaurantId)) {
       throw new BadRequestException('Invalid restaurant UUID');
