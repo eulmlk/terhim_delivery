@@ -115,10 +115,10 @@ export class AdminService {
     }
 
     // Generate a JWT token using your custom JwtService
-    const payload = { username: admin.username, sub: admin.id };
+    const payload = { username: admin.username, id: admin.id };
 
     const refreshToken = this.jwtService.generateToken(payload, 'refresh');
-    const accessToken = this.jwtService.generateToken(payload, 'access');
+    const accessToken = this.jwtService.generateToken(payload, 'admin-access');
 
     return { accessToken, refreshToken };
   }
@@ -135,16 +135,15 @@ export class AdminService {
       throw new UnauthorizedException('Invalid token');
     }
 
-    if (!payload.username || !payload.sub) {
+    if (!payload.username || !payload.id) {
       throw new UnauthorizedException('Invalid token');
     }
 
+    const newPayload = { username: payload.username, id: payload.id };
+
     const accessToken = this.jwtService.generateToken(
-      {
-        username: payload.username,
-        sub: payload.sub,
-      },
-      'access',
+      newPayload,
+      'admin-access',
     );
 
     return { accessToken };

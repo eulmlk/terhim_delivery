@@ -115,6 +115,22 @@ export class RestaurantService {
       throw new NotFoundException('Restaurant not found');
     }
 
+    if (Number.isNaN(page)) {
+      throw new BadRequestException('Invalid page number');
+    }
+
+    if (Number.isNaN(limit)) {
+      throw new BadRequestException('Invalid limit number');
+    }
+
+    if (page < 1) {
+      throw new BadRequestException('Page number must be greater than 0');
+    }
+
+    if (limit < 1) {
+      throw new BadRequestException('Limit must be greater than 0');
+    }
+
     // Pagination
     const skip = (page - 1) * limit;
 
@@ -244,6 +260,4 @@ export class RestaurantService {
 
     await this.menuRepository.remove(menu);
   }
-
-  
 }

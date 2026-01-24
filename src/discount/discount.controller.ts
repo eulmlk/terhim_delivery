@@ -54,16 +54,11 @@ export class DiscountController {
     description: 'Non-admin users are forbidden',
     schema: { example: { message: 'Forbidden', statusCode: 403 } },
   })
-  async createDiscount(
-    @Req() request: Request,
-    @Body() createDiscountDto: CreateDiscountDto,
-  ) {
-    const userId = request['user']['id'] || '';
-
+  async createDiscount(@Body() createDiscountDto: CreateDiscountDto) {
     return new ResponseWrapper(
       'Discount created',
       201,
-      await this.discountService.createDiscount(userId, createDiscountDto),
+      await this.discountService.createDiscount(createDiscountDto),
     );
   }
 
@@ -155,9 +150,7 @@ export class DiscountController {
     description: 'Non-admin users are forbidden',
     schema: { example: { message: 'Forbidden', statusCode: 403 } },
   })
-  async getOneDiscount(@Req() request: Request) {
-    const discountId = request['params']['id'] || '';
-
+  async getOneDiscount(@Param('id') discountId: string) {
     return new ResponseWrapper(
       'Discount retrieved',
       200,
@@ -190,7 +183,6 @@ export class DiscountController {
     schema: { example: { message: 'Forbidden', statusCode: 403 } },
   })
   async addDiscountToMenu(
-    @Req() request: Request,
     @Body() addDiscountToMenuDto: MenuIdsDto,
     @Param('id') discountId: string,
   ) {
