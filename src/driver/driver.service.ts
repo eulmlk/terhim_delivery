@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Order } from 'src/domain/order.entity';
-import { Brackets, Like, Repository } from 'typeorm';
+import { Between, Brackets, Like, Repository } from 'typeorm';
 import { UpdateLocationDto } from './dto/update-location.dto';
 import { DriverLocation } from 'src/domain/driver-location.entity';
 import { validate as isValidUUID } from 'uuid';
@@ -317,5 +317,76 @@ export class DriverService {
     });
 
     return this.driverLocationRepository.save(driverLocation);
+  }
+
+  async getCompletedOrders(
+    driverId: string,
+    startDate: string,
+    endDate: string,
+    page: number,
+    limit: number,
+  ): Promise<any> {
+    if (!isValidUUID(driverId)) {
+      throw new BadRequestException('Invalid driver id.');
+    }
+
+    const driver = await this.userRepository.findOne({
+      where: { id: driverId },
+    });
+
+    if (!driver || driver.role !== 'driver') {
+      throw new NotFoundException('Driver not found.');
+    }
+
+    if (Number.isNaN(page)) {
+      page = 1;
+    }
+
+    if (Number.isNaN(limit)) {
+      limit = 10;
+    }
+
+    if (page < 1) {
+      throw new BadRequestException('Page number must be greater than 0');
+    }
+
+    if (limit < 1) {
+      throw new BadRequestException('Limit must be greater than 0');
+    }
+
+    const end = endDate ? new Date(endDate) : new Date();
+    const start = startDate
+      ? new Date(startDate)
+      : new Date(end.getTime() - 24 * 60 * 60 * 1000);
+
+    if (Number.isNaN(start.getTime())) {
+      throw new BadRequestException('Invalid start date');
+    }
+
+    if (Number.isNaN(end.getTime())) {
+      throw new BadRequestException('Invalid end date');
+    }
+
+    const [orders, count] = await this.orderRepository.findAndCount({
+      where: {
+        driver: { id: driverId },
+        status: 'completed',
+        deliveredAt: Between(start, end),
+      },
+      relations: ['user', 'items'],
+      take: limit,
+      skip: (page - 1) * limit,
+    });
+
+    const orderJSONs = [];
+    let total = 0;
+
+    for (const order of orders) {
+      const newOrder = await this.getOrderJSON(order);
+      orderJSONs.push(newOrder);
+      total += newOrder.total;
+    }
+
+    return { orders: orderJSONs, count, page, limit, earnings: total };
   }
 }
