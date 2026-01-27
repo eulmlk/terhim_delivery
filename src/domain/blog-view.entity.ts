@@ -1,6 +1,5 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Blog } from './blog.entity';
-import { User } from './user.entity';
 
 @Entity()
 export class BlogView {
@@ -10,8 +9,8 @@ export class BlogView {
   @ManyToOne(() => Blog, (blog) => blog.views)
   blog: Blog;
 
-  @ManyToOne(() => User, (user) => user.viewedBlogs)
-  user: User;
+  @Column()
+  userId: string;
 
   @Column()
   viewedAt: Date;

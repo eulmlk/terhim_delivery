@@ -135,7 +135,7 @@ export class OrderService {
 
     const orders = await this.orderRepository.find({
       where: { user: { id: userId } }, // Filter by userId
-      relations: ['items'], // Include menuItems in the response
+      relations: ['items', 'driver'],
     });
 
     const orderJsons = [];
@@ -152,7 +152,7 @@ export class OrderService {
 
     const order = await this.orderRepository.findOne({
       where: { id: orderId, user: { id: userId } },
-      relations: ['user', 'items', 'items.menuItem'],
+      relations: ['user', 'items', 'items.menuItem', 'driver'],
     });
 
     console.log(order);

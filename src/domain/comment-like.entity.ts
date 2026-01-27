@@ -1,8 +1,14 @@
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { User } from './user.entity';
+import {
+  Column,
+  Entity,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Unique,
+} from 'typeorm';
 import { BlogComment } from './blog-comment.entity';
 
 @Entity()
+@Unique(['comment', 'userId'])
 export class CommentLike {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -10,8 +16,8 @@ export class CommentLike {
   @ManyToOne(() => BlogComment, (comment) => comment.likes)
   comment: BlogComment;
 
-  @ManyToOne(() => User, (user) => user.likedComments)
-  user: User;
+  @Column()
+  userId: string;
 
   @Column()
   likedAt: Date;

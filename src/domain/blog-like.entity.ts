@@ -6,10 +6,9 @@ import {
   Unique,
 } from 'typeorm';
 import { Blog } from './blog.entity';
-import { User } from './user.entity';
 
 @Entity()
-@Unique(['blog', 'user'])
+@Unique(['blog', 'userId'])
 export class BlogLike {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -17,8 +16,8 @@ export class BlogLike {
   @ManyToOne(() => Blog, (blog) => blog.likes)
   blog: Blog;
 
-  @ManyToOne(() => User, (user) => user.likedBlogs)
-  user: User;
+  @Column()
+  userId: string;
 
   @Column()
   likedAt: Date;

@@ -10,6 +10,7 @@ import { BlogLike } from 'src/domain/blog-like.entity';
 import { BlogComment } from 'src/domain/blog-comment.entity';
 import { BlogView } from 'src/domain/blog-view.entity';
 import { CommentLike } from 'src/domain/comment-like.entity';
+import { Admin } from 'src/domain/admin.entity';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { CommentLike } from 'src/domain/comment-like.entity';
       BlogComment,
       BlogView,
       CommentLike,
+      Admin,
     ]),
     CloudModule,
     JwtModule,

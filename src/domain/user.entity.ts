@@ -85,19 +85,4 @@ export class User {
 
   @OneToMany(() => UserRating, (userRating) => userRating.ratee)
   ratingsReceived: UserRating[];
-
-  @OneToMany(() => Blog, (blog) => blog.user)
-  blogs: Blog[];
-
-  @OneToMany(() => BlogLike, (like) => like.user)
-  likedBlogs: BlogLike[];
-
-  @OneToMany(() => BlogComment, (comment) => comment.user)
-  commentsMade: BlogComment[];
-
-  @OneToMany(() => BlogView, (view) => view.user)
-  viewedBlogs: BlogView[];
-
-  @OneToMany(() => CommentLike, (like) => like.user)
-  likedComments: CommentLike[];
 }
