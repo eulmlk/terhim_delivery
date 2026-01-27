@@ -111,4 +111,29 @@ export class DriverController {
       await this.driverService.markOrderAsCompleted(orderId, driverId),
     );
   }
+
+  @ApiBearerAuth('token')
+  @Get('history')
+  @UseGuards(JwtAuthGuard, new RolesGuard('driver'))
+  @Roles('driver')
+  async viewCompletedOrders(
+    @Req() req: Request,
+    @Query('startDate') startDate: string,
+    @Query('endDate') endDate: string,
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
+  ) {
+    const driverId = req['user']['id'] || '';
+    return new ApiResponse(
+      'Successfully fetched completed orders',
+      200,
+      await this.driverService.getCompletedOrders(
+        driverId,
+        startDate,
+        endDate,
+        page,
+        limit,
+      ),
+    );
+  }
 }

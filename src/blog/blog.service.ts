@@ -444,6 +444,7 @@ export class BlogService {
       newBlog.likesCount + newBlog.commentsCount + newBlog.viewsCount;
 
     await this.blogRepository.save(newBlog);
+
     return await this.getLikeJSON(
       await this.blogLikeRepository.findOne({
         where: { id: result.id },
@@ -487,6 +488,7 @@ export class BlogService {
     newBlog.likesCount = newBlog.likes.length;
     newBlog.popularity =
       newBlog.likesCount + newBlog.commentsCount + newBlog.viewsCount;
+
     await this.blogRepository.save(newBlog);
 
     return res;
