@@ -1,11 +1,11 @@
 import {
   Column,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { User } from './user.entity';
 import { BlogLike } from './blog-like.entity';
 import { BlogComment } from './blog-comment.entity';
 import { BlogView } from './blog-view.entity';
@@ -16,8 +16,8 @@ export class Blog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => User, (user) => user.blogs)
-  user: User;
+  @Column()
+  userId: string;
 
   @Column()
   title: string;
@@ -43,23 +43,15 @@ export class Blog {
   @OneToMany(() => BlogView, (view) => view.blog)
   views: BlogView[];
 
-  @Expose()
-  get likesCount(): number {
-    return this.likes?.length || 0;
-  }
+  @Column({ default: 0 })
+  likesCount: number;
 
-  @Expose()
-  get commentsCount(): number {
-    return this.comments?.length || 0;
-  }
+  @Column({ default: 0 })
+  commentsCount: number;
 
-  @Expose()
-  get viewsCount(): number {
-    return this.views?.length || 0;
-  }
+  @Column({ default: 0 })
+  viewsCount: number;
 
-  @Expose({ name: 'popularity' })
-  get popularity(): number {
-    return this.likesCount + this.commentsCount + this.viewsCount;
-  }
+  @Column({ default: 0 })
+  popularity: number;
 }

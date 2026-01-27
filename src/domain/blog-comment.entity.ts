@@ -6,7 +6,6 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Blog } from './blog.entity';
-import { User } from './user.entity';
 import { CommentLike } from './comment-like.entity';
 
 @Entity()
@@ -20,8 +19,8 @@ export class BlogComment {
   @ManyToOne(() => Blog, (blog) => blog.comments)
   blog: Blog;
 
-  @ManyToOne(() => User, (user) => user.commentsMade)
-  user: User;
+  @Column()
+  userId: string;
 
   @ManyToOne(() => BlogComment, (comment) => comment.replies, {
     nullable: true,

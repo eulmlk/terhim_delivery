@@ -8,7 +8,12 @@ import {
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(
-    private readonly requiredRole: 'admin' | 'driver' | 'client' | 'any',
+    private readonly requiredRole:
+      | 'admin'
+      | 'driver'
+      | 'client'
+      | 'any'
+      | 'client-admin',
   ) {}
 
   canActivate(context: ExecutionContext): boolean {
@@ -22,6 +27,16 @@ export class RolesGuard implements CanActivate {
     // Check role
     if (this.requiredRole === 'any') {
       return true; // Any logged-in user can access
+    }
+
+    if (this.requiredRole === 'client-admin') {
+      if (user.role === 'client' && user.id) {
+        return true; // Regular user
+      }
+
+      if (user.username) {
+        return true; // Admin user
+      }
     }
 
     if (this.requiredRole === 'admin' && user.username) {
