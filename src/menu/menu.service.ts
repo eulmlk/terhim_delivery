@@ -66,7 +66,7 @@ export class MenuService {
 
     const menus = await this.menuRepository.find({
       where: queryConditions,
-      relations: ['restaurant'],
+      relations: ['restaurant', 'discount'],
       take: limit,
       skip: (page - 1) * limit,
     });
@@ -86,7 +86,7 @@ export class MenuService {
 
     const menu = await this.menuRepository.findOne({
       where: { id },
-      relations: ['restaurant'],
+      relations: ['restaurant', 'discount'],
     });
 
     if (!menu) {
@@ -182,7 +182,7 @@ export class MenuService {
 
     const menu = await this.menuRepository.findOne({
       where: { id },
-      relations: ['ratings'],
+      relations: ['ratings', 'discount'],
     });
 
     if (!menu) {
