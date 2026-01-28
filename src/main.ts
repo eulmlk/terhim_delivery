@@ -16,10 +16,9 @@ async function bootstrap() {
       enableDebugMessages: true, // Enable debug messages for validation errors
     }),
   );
-
-  // Enable CORS with default or custom options
+  // Enable CORS with multiple origins
   app.enableCors({
-    origin: 'http://localhost:8080', // Replace with the frontend's URL
+    origin: ['http://localhost:8080', 'https://terhim-admin.vercel.app'], // Add more origins as needed
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true, // Set to true if you need to include cookies
   });
