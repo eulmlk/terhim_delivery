@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { Blog } from './blog.entity';
 import { CommentLike } from './comment-like.entity';
+import { User } from './user.entity';
 
 @Entity()
 export class BlogComment {
@@ -16,11 +17,11 @@ export class BlogComment {
   @Column()
   content: string;
 
-  @ManyToOne(() => Blog, (blog) => blog.comments)
+  @ManyToOne(() => Blog, (blog) => blog.comments, { onDelete: 'CASCADE' })
   blog: Blog;
 
-  @Column()
-  userId: string;
+  @ManyToOne(() => User, (user) => user.comments, { onDelete: 'CASCADE' })
+  user: User;
 
   @ManyToOne(() => BlogComment, (comment) => comment.replies, {
     nullable: true,

@@ -16,7 +16,6 @@ import { Rating } from './rating.entity';
 import { DriverLocation } from './driver-location.entity';
 import { Activity } from './activity.entity';
 import { UserRating } from './user-rating.entity';
-import { Blog } from './blog.entity';
 import { BlogLike } from './blog-like.entity';
 import { BlogComment } from './blog-comment.entity';
 import { BlogView } from './blog-view.entity';
@@ -85,4 +84,16 @@ export class User {
 
   @OneToMany(() => UserRating, (userRating) => userRating.ratee)
   ratingsReceived: UserRating[];
+
+  @OneToMany(() => BlogLike, (like) => like.user)
+  likes: BlogLike[];
+
+  @OneToMany(() => BlogComment, (comment) => comment.user)
+  comments: BlogComment[];
+
+  @OneToMany(() => BlogView, (view) => view.user)
+  views: BlogView[];
+
+  @OneToMany(() => CommentLike, (like) => like.user)
+  commentLikes: CommentLike[];
 }

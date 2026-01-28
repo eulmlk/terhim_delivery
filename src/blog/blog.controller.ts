@@ -37,8 +37,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Post()
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   @UseInterceptors(FileInterceptor('blogImage'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
@@ -84,7 +84,6 @@ export class BlogController {
     @Query('page') page: number,
     @Query('limit') limit: number,
     @Query('title') title: string,
-    @Query('author') author: string,
     @Query('sortBy') sortBy: string,
     @Query('asc') asc: string,
   ) {
@@ -105,7 +104,6 @@ export class BlogController {
         page,
         limit,
         title,
-        author,
         sortBy,
         asc == 'true' || asc == '1',
       ),
@@ -138,8 +136,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Get('my')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   @ApiOperation({
     summary: 'Get my blogs',
     description: 'Allows a client to get their blogs.',
@@ -184,8 +182,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Put(':id')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   @UseInterceptors(FileInterceptor('blogImage'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
@@ -216,8 +214,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('admin'))
+  @Roles('admin')
   @ApiOperation({
     summary: 'Delete a blog',
     description: 'Allows a client to delete a blog.',
@@ -241,8 +239,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Post(':id/like')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
   @ApiOperation({
     summary: 'Like a blog',
     description: 'Allows a client to like a blog.',
@@ -266,8 +264,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Delete(':id/like')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
   @ApiOperation({
     summary: 'Unlike a blog',
     description: 'Allows a client to unlike a blog.',
@@ -291,8 +289,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Post(':id/comment')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
   @ApiOperation({
     summary: 'Comment on a blog',
     description: 'Allows a client to comment on a blog.',
@@ -320,8 +318,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Put(':id/comment')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
   @ApiOperation({
     summary: 'Update a comment',
     description: 'Allows a client to update a comment.',
@@ -374,8 +372,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Post('/:id/comment/:commentId/like')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
   @ApiOperation({
     summary: 'Like a comment',
     description: 'Allows a client to like a comment.',
@@ -403,8 +401,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Delete('/:id/comment/:commentId/like')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
   @ApiOperation({
     summary: 'Unlike a comment',
     description: 'Allows a client to unlike a comment.',
@@ -432,8 +430,8 @@ export class BlogController {
 
   @ApiBearerAuth('token')
   @Post(':id/view')
-  @UseGuards(JwtAuthGuard, new RolesGuard('client-admin'))
-  @Roles('client-admin')
+  @UseGuards(JwtAuthGuard, new RolesGuard('client'))
+  @Roles('client')
   @ApiOperation({
     summary: 'View a blog',
     description: 'Allows a client to view a blog.',

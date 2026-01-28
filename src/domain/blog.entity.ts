@@ -9,15 +9,15 @@ import {
 import { BlogLike } from './blog-like.entity';
 import { BlogComment } from './blog-comment.entity';
 import { BlogView } from './blog-view.entity';
-import { Expose } from 'class-transformer';
+import { Admin } from './admin.entity';
 
 @Entity('blogs')
 export class Blog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
-  userId: string;
+  @ManyToOne(() => Admin, (admin) => admin.blogs)
+  user: Admin;
 
   @Column()
   title: string;
