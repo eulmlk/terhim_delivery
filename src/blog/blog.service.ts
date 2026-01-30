@@ -259,6 +259,7 @@ export class BlogService {
 
     const blog = await this.blogRepository.findOne({
       where: { id },
+      relations: ['user'],
     });
 
     if (!blog) {
@@ -268,6 +269,10 @@ export class BlogService {
     const author = await this.adminRepository.findOne({
       where: { id: userId },
     });
+
+    if (!author) {
+      throw new NotFoundException('User not found.');
+    }
 
     if (blog.user.id !== author.id) {
       throw new BadRequestException('User is not the owner of this blog.');
