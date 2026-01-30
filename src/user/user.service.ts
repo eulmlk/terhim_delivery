@@ -141,12 +141,12 @@ export class UserService {
     user.role = 'client';
 
     const accessToken = this.jwtService.generateToken(
-      { id: user.id, phoneNumber: user.phoneNumber },
+      { id: user.id, phoneNumber: user.phoneNumber, role: user.role },
       'access',
     );
 
     const refreshToken = this.jwtService.generateToken(
-      { id: user.id, phoneNumber: user.phoneNumber },
+      { id: user.id, phoneNumber: user.phoneNumber, role: user.role },
       'refresh',
     );
 
