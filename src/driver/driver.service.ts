@@ -185,13 +185,13 @@ export class DriverService {
   // Get picked-up (accepted) orders for a specific driver
   async getPickedUpOrders(driverId: string) {
     return this.orderRepository.find({
-      where: { status: 'accepted', driver: { id: driverId } },
+      where: { status: 'picked-up', driver: { id: driverId } },
       relations: ['driver', 'items', 'user'],
     });
   }
 
   // Update order status (accept or reject)
-  async updateOrderStatus(orderId: string, status: string, driverId: string) {
+  async updateOrderStatus(orderId: string, driverId: string) {
     const order = await this.orderRepository.findOne({
       where: { id: orderId },
       relations: ['driver', 'user'],
@@ -205,7 +205,7 @@ export class DriverService {
       throw new ForbiddenException('Order is no longer pending');
     }
 
-    order.status = status;
+    order.status = 'picked-up';
 
     const driver = await this.userRepository.findOne({
       where: { id: driverId },
@@ -220,10 +220,7 @@ export class DriverService {
 
     const activity = this.activityRepository.create({
       user: driver,
-      action:
-        order.status === 'accepted'
-          ? `Accepted order ${order.id}`
-          : `Rejected order ${order.id}`,
+      action: `Picked up order ${order.id}`,
       performedAt: new Date(),
     });
 
@@ -245,13 +242,13 @@ export class DriverService {
     }
 
     const order = await this.orderRepository.findOne({
-      where: { id: orderId, status: 'accepted' },
+      where: { id: orderId, status: 'picked-up' },
       relations: ['driver'],
     });
 
     if (!order || order.driver.id !== driverId) {
       throw new NotFoundException(
-        'Order not found or not accepted by this driver',
+        'Order not found or not picked up by this driver',
       );
     }
 

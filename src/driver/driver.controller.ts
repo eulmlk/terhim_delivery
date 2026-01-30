@@ -17,7 +17,6 @@ import { Roles } from 'src/jwt/role.decorator';
 import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { DriverLoginDto } from './dto/driver-login.dto';
 import { ApiResponse } from 'src/common/response.wrapper';
-import { UpdateStatusDto } from './dto/update-status.dto';
 
 @ApiTags('Drivers')
 @Controller('drivers')
@@ -78,20 +77,12 @@ export class DriverController {
   @Patch('orders/:id/status')
   @UseGuards(JwtAuthGuard, new RolesGuard('driver'))
   @Roles('driver')
-  async updateOrderStatus(
-    @Req() req: Request,
-    @Param('id') orderId: string,
-    @Body() updateStatusDto: UpdateStatusDto,
-  ) {
+  async updateOrderStatus(@Req() req: Request, @Param('id') orderId: string) {
     const driverId = req['user']['id'] || '';
     return new ApiResponse(
       'Successfully updated order status',
       200,
-      await this.driverService.updateOrderStatus(
-        orderId,
-        updateStatusDto.status,
-        driverId,
-      ),
+      await this.driverService.updateOrderStatus(orderId, driverId),
     );
   }
 

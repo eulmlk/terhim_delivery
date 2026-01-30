@@ -115,7 +115,6 @@ export class DriverGateway extends BaseGateway {
       // Call service method to update order status
       const order = await this.driverService.updateOrderStatus(
         orderData.orderId,
-        orderData.status,
         driverId,
       );
 
