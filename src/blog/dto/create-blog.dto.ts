@@ -12,7 +12,7 @@ export class CreateBlogDto {
   @IsNotEmpty()
   content: string;
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, type: 'string', format: 'binary' })
   @IsString()
   @IsNotEmpty()
   @IsOptional()
