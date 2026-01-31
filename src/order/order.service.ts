@@ -155,8 +155,6 @@ export class OrderService {
       relations: ['user', 'items', 'items.menuItem', 'driver'],
     });
 
-    console.log(order);
-
     if (!order) {
       throw new ForbiddenException('Order not found or you do not have access');
     }

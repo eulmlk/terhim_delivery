@@ -4,8 +4,8 @@ import { IsEnum, IsNotEmpty } from 'class-validator';
 export class UpdateStatusDto {
   @ApiProperty()
   @IsNotEmpty()
-  @IsEnum(['accepted', 'rejected'], {
-    message: 'status must be either accepted or rejected',
+  @IsEnum(['accepted', 'picked-up'], {
+    message: 'status must be either accepted or picked-up',
   })
   readonly status: string;
 }
