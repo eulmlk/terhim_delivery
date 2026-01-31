@@ -63,12 +63,16 @@ export class DriverController {
   @Get('orders/picked-up')
   @UseGuards(JwtAuthGuard, new RolesGuard('driver'))
   @Roles('driver')
-  async viewPickedUpOrders(@Req() req: Request) {
+  async viewPickedUpOrders(
+    @Req() req: Request,
+    @Query('status') status: string,
+  ) {
     const driverId = req['user']['id'] || '';
+
     return new ApiResponse(
       'Successfully fetched picked-up orders',
       200,
-      await this.driverService.getPickedUpOrders(driverId),
+      await this.driverService.getPickedUpOrders(driverId, status),
     );
   }
 

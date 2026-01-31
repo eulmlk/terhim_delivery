@@ -183,9 +183,26 @@ export class DriverService {
   }
 
   // Get picked-up (accepted) orders for a specific driver
-  async getPickedUpOrders(driverId: string) {
+  async getPickedUpOrders(driverId: string, status: string) {
+    if (!isValidUUID(driverId)) {
+      throw new BadRequestException('Invalid driver id.');
+    }
+
+    if (status === undefined || status.length === 0) {
+      throw new BadRequestException('status is required');
+    }
+
+    if (status !== 'picked-up' && status !== 'accepted') {
+      throw new BadRequestException(
+        "status must be either 'picked-up' or 'accepted'",
+      );
+    }
+
+    console.log('driverId', driverId);
+    console.log('status', status);
+
     return this.orderRepository.find({
-      where: { status: 'picked-up', driver: { id: driverId } },
+      where: { status, driver: { id: driverId } },
       relations: ['driver', 'items', 'user'],
     });
   }
@@ -201,12 +218,15 @@ export class DriverService {
       throw new NotFoundException('Order not found');
     }
 
-    if (order.status !== 'pending') {
+    if (status === 'accepted' && order.status !== 'pending') {
       throw new ForbiddenException('Order is no longer pending');
     }
 
-    order.status = 'picked-up';
+    if (status === 'picked-up' && order.status !== 'accepted') {
+      throw new ForbiddenException('Order is not accepted');
+    }
 
+    order.status = status;
     const driver = await this.userRepository.findOne({
       where: { id: driverId },
     });
@@ -220,7 +240,10 @@ export class DriverService {
 
     const activity = this.activityRepository.create({
       user: driver,
-      action: `Picked up order ${order.id}`,
+      action:
+        order.status === 'accepted'
+          ? `Accepted order ${order.id}`
+          : `Picked Up order ${order.id}`,
       performedAt: new Date(),
     });
 
